@@ -1,9 +1,11 @@
 package pion.tech.pionbase.feature.setting
 
 import android.view.View
+import dagger.hilt.android.AndroidEntryPoint
 import pion.tech.pionbase.base.BaseFragment
 import pion.tech.pionbase.databinding.FragmentSettingBinding
 
+@AndroidEntryPoint
 class SettingFragment :
     BaseFragment<FragmentSettingBinding, SettingViewModel>(
         FragmentSettingBinding::inflate,

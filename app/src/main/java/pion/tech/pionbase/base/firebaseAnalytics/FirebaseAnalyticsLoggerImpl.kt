@@ -3,10 +3,13 @@ package pion.tech.pionbase.base.firebaseAnalytics
 import android.os.Bundle
 import com.google.firebase.analytics.FirebaseAnalytics
 import timber.log.Timber
+import javax.inject.Inject
 
-class FirebaseAnalyticsLoggerImpl(
+class FirebaseAnalyticsLoggerImpl
+    @Inject
+    constructor(
     private val logger: FirebaseAnalytics,
-) : FirebaseAnalyticsLogger {
+    ) : FirebaseAnalyticsLogger {
     companion object {
         private const val TAG = "TESTERCHECKTRACKING"
     }

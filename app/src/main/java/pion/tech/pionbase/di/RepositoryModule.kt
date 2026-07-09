@@ -1,8 +1,9 @@
 package pion.tech.pionbase.di
 
-import org.koin.core.module.dsl.singleOf
-import org.koin.dsl.bind
-import org.koin.dsl.module
+import dagger.Binds
+import dagger.Module
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import pion.tech.pionbase.data.repository.apiRepository.ApiRepository
 import pion.tech.pionbase.data.repository.apiRepository.ApiRepositoryImpl
 import pion.tech.pionbase.data.repository.dataStore.DataStoreRepository
@@ -11,11 +12,24 @@ import pion.tech.pionbase.data.repository.installedAppRepository.InstalledAppsRe
 import pion.tech.pionbase.data.repository.installedAppRepository.InstalledAppsRepositoryImpl
 import pion.tech.pionbase.data.repository.languageRepository.LanguageRepository
 import pion.tech.pionbase.data.repository.languageRepository.LanguageRepositoryImpl
+import javax.inject.Singleton
 
-val repositoryModule =
-    module {
-        singleOf(::DataStoreRepositoryImpl) bind DataStoreRepository::class
-        singleOf(::LanguageRepositoryImpl) bind LanguageRepository::class
-        singleOf(::ApiRepositoryImpl) bind ApiRepository::class
-        singleOf(::InstalledAppsRepositoryImpl) bind InstalledAppsRepository::class
-    }
+@Module
+@InstallIn(SingletonComponent::class)
+abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindDataStoreRepository(impl: DataStoreRepositoryImpl): DataStoreRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLanguageRepository(impl: LanguageRepositoryImpl): LanguageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindApiRepository(impl: ApiRepositoryImpl): ApiRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindInstalledAppsRepository(impl: InstalledAppsRepositoryImpl): InstalledAppsRepository
+}

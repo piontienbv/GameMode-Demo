@@ -1,6 +1,7 @@
 package pion.tech.pionbase.feature.home.adapter
 
-import pion.tech.pionbase.R
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import pion.tech.pionbase.base.BaseListAdapter
 import pion.tech.pionbase.base.createDiffCallback
 import pion.tech.pionbase.data.model.installedApp.InstalledAppUIModel
@@ -24,7 +25,11 @@ class InstallAppAdapter :
         this.listener = listener
     }
 
-    override fun getLayoutRes(viewType: Int): Int = R.layout.item_app
+    override fun createBinding(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        viewType: Int,
+    ): ItemAppBinding = ItemAppBinding.inflate(inflater, parent, false)
 
     override fun bindView(
         binding: ItemAppBinding,

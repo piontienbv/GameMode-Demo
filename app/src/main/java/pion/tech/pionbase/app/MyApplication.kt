@@ -5,25 +5,21 @@ import androidx.appcompat.app.AppCompatDelegate
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.ktx.remoteConfigSettings
 import com.khaipv.recovery.core.Recovery
-import io.kotzilla.sdk.analytics.koin.analytics
-import org.koin.android.ext.android.get
-import org.koin.android.ext.koin.androidContext
-import org.koin.core.context.startKoin
+import dagger.hilt.android.HiltAndroidApp
 import pion.tech.pionbase.BuildConfig
 import pion.tech.pionbase.R
 import pion.tech.pionbase.base.lifecycleCallback.ActivityLifecycleCallbacksImpl
-import pion.tech.pionbase.di.appModules
 import timber.log.Timber
+import javax.inject.Inject
 
+@HiltAndroidApp
 class MyApplication : Application() {
+    @Inject
+    lateinit var remoteConfig: FirebaseRemoteConfig
+
     override fun onCreate() {
         super.onCreate()
 
-        startKoin {
-            androidContext(this@MyApplication)
-            analytics()
-            modules(appModules)
-        }
         setupRemoteConfig()
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
@@ -44,7 +40,6 @@ class MyApplication : Application() {
     }
 
     private fun setupRemoteConfig() {
-        val remoteConfig: FirebaseRemoteConfig = get()
         remoteConfig.setConfigSettingsAsync(
             remoteConfigSettings {
                 minimumFetchIntervalInSeconds =

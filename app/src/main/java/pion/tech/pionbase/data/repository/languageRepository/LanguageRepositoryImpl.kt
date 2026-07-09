@@ -7,8 +7,11 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import pion.tech.pionbase.data.model.language.LanguageDtoModel
 import pion.tech.pionbase.util.Result
+import javax.inject.Inject
 
-class LanguageRepositoryImpl : LanguageRepository {
+class LanguageRepositoryImpl
+    @Inject
+    constructor() : LanguageRepository {
     override fun getLanguage(): Flow<Result<List<LanguageDtoModel>>> {
         val listLanguageData =
             listOf(

@@ -1,5 +1,9 @@
 package pion.tech.pionbase.app
 
+import android.content.ComponentCallbacks2.TRIM_MEMORY_COMPLETE
+import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
+import android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
+import android.content.Context.INPUT_METHOD_SERVICE
 import android.content.Intent
 import android.graphics.Rect
 import android.os.Bundle
@@ -14,16 +18,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import org.koin.android.ext.android.inject
-import org.koin.androidx.viewmodel.ext.android.viewModel
-import pion.datlt.libads.AdsActivity
-import pion.datlt.libads.iap.IapController
-import pion.datlt.libads.iap.SubscribeInterface
-import pion.datlt.libads.iap.model.ProductModel
-import pion.datlt.libads.utils.AdsConstant
-import pion.tech.pionbase.BuildConfig
 import pion.tech.pionbase.R
 import pion.tech.pionbase.base.firebaseAnalytics.FirebaseAnalyticsLogger
 import pion.tech.pionbase.base.firebaseAnalytics.FirebaseEventNameSanitizer
@@ -31,11 +28,33 @@ import pion.tech.pionbase.base.lifecycleCallback.FragmentLifecycleCallbacksImpl
 import pion.tech.pionbase.util.AppRemoteConfig
 import pion.tech.pionbase.util.collectFlowOnView
 import timber.log.Timber
-import kotlin.getValue
+import javax.inject.Inject
+import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat.getSystemService
+import androidx.core.content.ContextCompat.startActivity
+import com.bumptech.glide.Glide
+import com.pion.libads.adhelper.initAds
+import com.pion.libads.adhelper.initNativeAfterInterWithoutLoad
+import com.pion.libads.adhelper.initPreloadInterstitial
+import com.pion.libads.adhelper.isAdsReadyFlow
+import com.pion.libads.adhelper.setAdPremium
+import com.pion.libads.iap.SubscribeInterface
+import com.pion.libads.iap.model.ProductModel
+import com.pion.libads.iaphelper.getListAllProduct
+import com.pion.libads.iaphelper.hasAnyPurchasedProduct
+import com.pion.libads.iaphelper.resetIapInfo
+import com.pion.libads.iaphelper.setIAPListener
+import com.pion.libads.iaphelper.setMapIdAndBasePlan
+import pion.tech.pionbase.util.Constant
 
-class MainActivity : AdsActivity() {
-    private val commonViewModel: CommonViewModel by viewModel()
-    val logger: FirebaseAnalyticsLogger by inject()
+@AndroidEntryPoint
+class MainActivity : AppCompatActivity() {
+    private val commonViewModel: CommonViewModel by viewModels()
+
+    @Inject
+    lateinit var logger: FirebaseAnalyticsLogger
+
 
     companion object {
         private const val RESTART_DELAY_MS = 500L
@@ -43,30 +62,26 @@ class MainActivity : AdsActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        setContentView(R.layout.activity_main)
+        runCatching {
+            enableEdgeToEdge()
+        }
         supportFragmentManager.registerFragmentLifecycleCallbacks(
             FragmentLifecycleCallbacksImpl(),
-            true,
+            true
         )
-        setContentView(R.layout.activity_main)
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
-        initAds()
         initPurchaseIap()
         setupNavigationLogging()
         subscribeObserver()
     }
 
     private fun subscribeObserver() {
-        commonViewModel.uiState
-            .map { it.isPremium }
-            .distinctUntilChanged()
-            .collectFlowOnView(this) {
-                AdsConstant.isPremium = it
-            }
     }
 
     private fun setupNavigationLogging() {
@@ -84,86 +99,29 @@ class MainActivity : AdsActivity() {
         }
     }
 
-    override fun getListAppId(): List<String> =
-        listOf(
-            getString(R.string.admob_application_id),
-        )
-
-    override fun isDebugAds() = BuildConfig.DEBUG
-
-    override fun getNavHost(): NavController {
-        val navHostFragment =
-            supportFragmentManager.findFragmentById(R.id.fragmentContainerMain) as NavHostFragment
-        return navHostFragment.navController
-    }
-
-    override fun getNativeAfterInterInfo(): Pair<String, List<String>> {
-        // Trả về list id của quảng cáo native sau inter
-        return Pair(
-            "afterinterstitial",
-            listOf("afterinterstitial_native1", "afterinterstitial_native2"),
-        ) // k: configName || v: list id native
-    }
-
-    override fun getAppResumeInfo(): Pair<String, List<String>> {
-        // Trả về list id của quảng cáo app resume
-        return Pair(
-            "appresume",
-            listOf("appresume_openad1", "appresume_openad2"),
-        ) // k: configName || v: list id native
-    }
-
-    override fun getListNotShowAppResumeFragmentId(): List<Int> {
-        // Trả về list id của các fragment không hiển thị quảng cáo app resume
-        return listOf(
-            R.id.splashFragment,
-            R.id.onboardFragment,
-        )
-    }
-
-    override fun onRemoteConfigSuccess(isSuccess: Boolean) {
-        AppRemoteConfig.setRemoteConfigSuccess(isSuccess)
-    }
-
-    override fun onGetRemoteConfigDone(remoteConfig: FirebaseRemoteConfig) {
-        AppRemoteConfig.init(remoteConfig)
-    }
-
-    override fun getAppFlyerKey() = "4Ti9yuyaVb6BJMoy25gWUP"
-
-    override fun onGetIapDone(isSuccess: Boolean) {
-        super.onGetIapDone(isSuccess)
-        val tag = "onGetIapDone"
-        if (isSuccess) {
-            val productModel =
-                IapController
-                    .getListAllProduct()
-                    .find { it.isPurchase }
-            Timber.tag(tag).d("onGetIapDone: $productModel")
-            if (productModel != null) {
-                commonViewModel.setPremium(productModel.isPurchase)
-            } else {
-                commonViewModel.setPremium(false)
-            }
-        }
-    }
-
     private fun initPurchaseIap() {
-        IapController.setIAPListener(
+        setIAPListener(
             object : SubscribeInterface {
                 override fun subscribeSuccess(productModel: ProductModel) {
-                    Handler(Looper.getMainLooper()).postDelayed({
-                        val intent =
-                            baseContext.packageManager.getLaunchIntentForPackage(
-                                baseContext.packageName,
-                            )
-                        intent!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                        startActivity(intent)
-                    }, RESTART_DELAY_MS)
+                    // set lai cac bien check
+                    commonViewModel.setPremium(true)
+                    resetIapInfo(
+                        application = application,
+                        onDone = {
+                            Handler(Looper.getMainLooper()).postDelayed({
+                                val intent =
+                                    baseContext.packageManager.getLaunchIntentForPackage(
+                                        baseContext.packageName,
+                                    )
+                                intent!!.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                                startActivity(intent)
+                            }, RESTART_DELAY_MS)
+                        }
+                    )
                 }
 
-                override fun subscribeError(error: String) {
+                override fun subscribeError(errorCode: Int, error: String) {
                     Timber.e("Subscribe error: $error")
                 }
             },
@@ -187,5 +145,24 @@ class MainActivity : AdsActivity() {
             imm.hideSoftInputFromWindow(currentFocus!!.windowToken, 0)
         }
         view.clearFocus()
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+
+        // 1. Luôn forward level cho Glide tự phân loại và tối ưu memory
+        Glide.get(this).onTrimMemory(level)
+
+        // 2. Chỉ xử lý logic nghiệp vụ riêng của app theo từng level nguy cấp
+        when (level) {
+            TRIM_MEMORY_UI_HIDDEN -> {
+                // App vào background, không cần làm gì thêm với business data lúc này
+            }
+
+            TRIM_MEMORY_RUNNING_CRITICAL,
+            TRIM_MEMORY_COMPLETE -> {
+                // Hệ thống cạn RAM nặng, báo ViewModel giải phóng các data/cache không cần thiết
+            }
+        }
     }
 }

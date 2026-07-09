@@ -1,12 +1,12 @@
 package pion.tech.pionbase.data.model
 
-import com.google.gson.annotations.SerializedName
+import com.squareup.moshi.Json
 
 data class ApiObjectResponseData<T>(
-    @SerializedName("message")
+    @Json(name = "message")
     var message: String,
-    @SerializedName("data")
+    @Json(name = "data")
     var dataResponse: T,
-    @SerializedName("status")
+    @Json(name = "status")
     var status: Int,
 )

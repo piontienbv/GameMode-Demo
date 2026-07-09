@@ -3,7 +3,7 @@ package pion.tech.pionbase.util
 import android.content.Intent
 import androidx.activity.result.ActivityResultLauncher
 import androidx.fragment.app.Fragment
-import pion.datlt.libads.AdsController
+import com.pion.libads.adhelper.blockNextAppResume
 import pion.tech.pionbase.R
 import pion.tech.pionbase.base.doActionWhenStop
 
@@ -12,7 +12,7 @@ fun Fragment.requestPermissionInSetting(
     intent: Intent,
 ) {
     doActionWhenStop {
-        AdsController.isBlockOpenAds = true
+        blockNextAppResume()
     }
     runCatching {
         launcher.launch(intent)

@@ -1,35 +1,45 @@
 package pion.tech.pionbase.di
 
+import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import org.koin.dsl.module
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import pion.tech.pionbase.BuildConfig
 import pion.tech.pionbase.data.database.AppDatabase
 import pion.tech.pionbase.data.database.dao.DummyDAO
+import javax.inject.Singleton
 
-val databaseModule =
-    module {
-        single<AppDatabase> {
-            val builder =
-                Room
-                    .databaseBuilder(
-                        get(),
-                        AppDatabase::class.java,
-                        AppDatabase.DATABASE_NAME,
-                    ).enableMultiInstanceInvalidation()
-                    .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
+@Module
+@InstallIn(SingletonComponent::class)
+object DatabaseModule {
+    @Provides
+    @Singleton
+    fun provideAppDatabase(
+        @ApplicationContext context: Context,
+    ): AppDatabase {
+        val builder =
+            Room
+                .databaseBuilder(
+                    context,
+                    AppDatabase::class.java,
+                    AppDatabase.DATABASE_NAME,
+                ).enableMultiInstanceInvalidation()
+                .setJournalMode(RoomDatabase.JournalMode.WRITE_AHEAD_LOGGING)
 
-            // Allow destructive migration only in DEBUG builds for development
-            // In production, add proper migrations using .addMigrations()
-            if (BuildConfig.DEBUG) {
-                builder.fallbackToDestructiveMigration()
-            } else {
-                // In production, fallback only on downgrade (safer than always destructive)
-                builder.fallbackToDestructiveMigrationOnDowngrade()
-            }
-
-            builder.build()
+        // Allow destructive migration only in DEBUG builds for development.
+        if (BuildConfig.DEBUG) {
+            builder.fallbackToDestructiveMigration()
+        } else {
+            builder.fallbackToDestructiveMigrationOnDowngrade()
         }
 
-        single<DummyDAO> { get<AppDatabase>().dummyDAO() }
+        return builder.build()
     }
+
+    @Provides
+    fun provideDummyDao(database: AppDatabase): DummyDAO = database.dummyDAO()
+}

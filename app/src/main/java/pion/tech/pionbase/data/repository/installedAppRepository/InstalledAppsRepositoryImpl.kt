@@ -10,10 +10,15 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import pion.tech.pionbase.data.model.installedApp.InstalledAppDtoModel
 import pion.tech.pionbase.util.Result
+import dagger.hilt.android.qualifiers.ApplicationContext
+import javax.inject.Inject
 
-class InstalledAppsRepositoryImpl(
+class InstalledAppsRepositoryImpl
+    @Inject
+    constructor(
+    @ApplicationContext
     private val context: Context,
-) : InstalledAppsRepository {
+    ) : InstalledAppsRepository {
     override fun getInstalledApps(): Flow<Result<List<InstalledAppDtoModel>>> =
         flow<Result<List<InstalledAppDtoModel>>> {
             val packageManager = context.packageManager

@@ -1,6 +1,7 @@
 package pion.tech.pionbase.feature.onboard.viewpager
 
 import android.view.View
+import dagger.hilt.android.AndroidEntryPoint
 import pion.tech.pionbase.base.BaseFragment
 import pion.tech.pionbase.databinding.FragmentOnboardScreen3Binding
 import pion.tech.pionbase.feature.onboard.OnboardFragment
@@ -8,6 +9,7 @@ import pion.tech.pionbase.feature.onboard.OnboardViewModel
 import pion.tech.pionbase.feature.onboard.nextPage
 import pion.tech.pionbase.util.setPreventDoubleClick
 
+@AndroidEntryPoint
 class OnboardScreen3Fragment :
     BaseFragment<FragmentOnboardScreen3Binding, OnboardViewModel>(
         FragmentOnboardScreen3Binding::inflate,

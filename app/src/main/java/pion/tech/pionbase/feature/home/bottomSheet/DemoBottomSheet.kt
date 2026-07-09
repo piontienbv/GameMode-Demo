@@ -1,11 +1,12 @@
 package pion.tech.pionbase.feature.home.bottomSheet
 
 import android.os.Bundle
-import pion.tech.pionbase.R
+import dagger.hilt.android.AndroidEntryPoint
 import pion.tech.pionbase.base.BaseBottomSheetDialogFragment
 import pion.tech.pionbase.databinding.BottomSheetDemoBinding
 
-class DemoBottomSheet : BaseBottomSheetDialogFragment<BottomSheetDemoBinding>(R.layout.bottom_sheet_demo) {
+@AndroidEntryPoint
+class DemoBottomSheet : BaseBottomSheetDialogFragment<BottomSheetDemoBinding>(BottomSheetDemoBinding::inflate) {
     override fun initView(savedInstanceState: Bundle?) {
         super.initView(savedInstanceState)
     }

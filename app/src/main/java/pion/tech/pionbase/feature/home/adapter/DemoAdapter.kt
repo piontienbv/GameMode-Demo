@@ -1,6 +1,7 @@
 package pion.tech.pionbase.feature.home.adapter
 
-import pion.tech.pionbase.R
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import pion.tech.pionbase.base.BaseListAdapter
 import pion.tech.pionbase.base.createDiffCallback
 import pion.tech.pionbase.databinding.ItemDummyBinding
@@ -12,7 +13,11 @@ class DemoAdapter :
             areContentsTheSame = { oldItem, newItem -> false },
         ),
     ) {
-    override fun getLayoutRes(viewType: Int): Int = R.layout.item_dummy
+    override fun createBinding(
+        inflater: LayoutInflater,
+        parent: ViewGroup,
+        viewType: Int,
+    ): ItemDummyBinding = ItemDummyBinding.inflate(inflater, parent, false)
 
     override fun bindView(
         binding: ItemDummyBinding,

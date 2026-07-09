@@ -3,7 +3,6 @@ package pion.tech.pionbase.feature.home
 import pion.tech.pionbase.R
 import pion.tech.pionbase.feature.home.dialog.DemoDialog
 import pion.tech.pionbase.feature.home.dialog.ExitAppDialog
-import pion.tech.pionbase.util.safeShowDialog
 import pion.tech.pionbase.util.setPreventDoubleClick
 import pion.tech.pionbase.util.setPreventDoubleClickScaleView
 
@@ -33,6 +32,6 @@ fun HomeFragment.showDemoDialogEvent() {
     binding.btnShowDialog.setPreventDoubleClick {
         val dialog = DemoDialog.newInstance("Demo Dialog")
         dialog.setListener(this)
-        safeShowDialog(dialog)
+        dialog.show(childFragmentManager)
     }
 }

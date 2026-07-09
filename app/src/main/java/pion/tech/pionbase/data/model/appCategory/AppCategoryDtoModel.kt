@@ -1,10 +1,10 @@
 package pion.tech.pionbase.data.model.appCategory
 
-import com.google.gson.annotations.SerializedName
+import com.squareup.moshi.Json
 
 data class AppCategoryDtoModel(
-    @SerializedName("id")
+    @Json(name = "id")
     val id: String,
-    @SerializedName("name")
+    @Json(name = "name")
     val name: String,
 )

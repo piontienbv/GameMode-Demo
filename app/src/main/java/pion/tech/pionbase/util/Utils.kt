@@ -2,44 +2,20 @@ package pion.tech.pionbase.util
 
 import android.os.Handler
 import android.os.Looper
-import androidx.databinding.ViewDataBinding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.viewbinding.ViewBinding
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import pion.datlt.libads.utils.DialogNative
 import pion.tech.pionbase.base.BaseBottomSheetDialogFragment
 import pion.tech.pionbase.base.BaseDialogFragment
 import pion.tech.pionbase.base.doActionWhenResume
 import java.lang.Exception
 
-fun Fragment.safeShowDialog(
-    dialog: BaseDialogFragment<out ViewDataBinding>?,
-    fragmentManager: FragmentManager = childFragmentManager,
-) {
-    if (dialog == null) return
-    DialogNative.runWhenNativeDismiss {
-        doActionWhenResume {
-            dialog.show(fragmentManager)
-        }
-    }
-}
-
-fun Fragment.safeShowBottomSheet(
-    dialog: BaseBottomSheetDialogFragment<out ViewDataBinding>?,
-    fragmentManager: FragmentManager = childFragmentManager,
-) {
-    if (dialog == null) return
-    DialogNative.runWhenNativeDismiss {
-        doActionWhenResume {
-            dialog.show(fragmentManager)
-        }
-    }
-}
 
 fun safeDelay(
     delayMillis: Long = 0,

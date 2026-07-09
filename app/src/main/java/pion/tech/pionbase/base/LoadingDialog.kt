@@ -1,6 +1,7 @@
 package pion.tech.pionbase.base
 
-import pion.tech.pionbase.R
+import dagger.hilt.android.AndroidEntryPoint
 import pion.tech.pionbase.databinding.DialogLoadingBinding
 
-class LoadingDialog : BaseDialogFragment<DialogLoadingBinding>(R.layout.dialog_loading)
+@AndroidEntryPoint
+class LoadingDialog : BaseDialogFragment<DialogLoadingBinding>(DialogLoadingBinding::inflate)

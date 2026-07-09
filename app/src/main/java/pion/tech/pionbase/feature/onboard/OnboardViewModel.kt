@@ -1,5 +1,29 @@
 package pion.tech.pionbase.feature.onboard
 
+import androidx.lifecycle.SavedStateHandle
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import pion.tech.pionbase.base.BaseViewModel
+import pion.tech.pionbase.base.EmptyIntent
+import pion.tech.pionbase.base.EmptyPartialState
+import pion.tech.pionbase.base.EmptyUiState
+import javax.inject.Inject
 
-class OnboardViewModel : BaseViewModel<Unit, Nothing>(Unit)
+@HiltViewModel
+class OnboardViewModel
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        initialState: EmptyUiState,
+    ) : BaseViewModel<EmptyUiState, EmptyPartialState, EmptyIntent>(
+            savedStateHandle = savedStateHandle,
+            initialState = initialState,
+        ) {
+        override fun mapIntents(intent: EmptyIntent): Flow<EmptyPartialState> = emptyFlow()
+
+        override fun reduceUiState(
+            previousState: EmptyUiState,
+            partialState: EmptyPartialState,
+        ): EmptyUiState = previousState
+    }

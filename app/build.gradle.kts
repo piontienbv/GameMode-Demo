@@ -1,12 +1,11 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.gms.google.services)
     alias(libs.plugins.google.firebase.crashlytics)
     alias(libs.plugins.kotzilla)
+    alias(libs.plugins.hilt.android)
+    alias(libs.plugins.google.devtools.ksp)
     id("kotlin-parcelize")
-    id("kotlin-kapt")
-    id("kotlin-android")
 }
 
 android {
@@ -28,8 +27,9 @@ android {
         versionCode = 1
         versionName = "1.0.0-debug"
 
-        setProperty("archivesBaseName", "pionbase_$versionName")
-
+        base {
+            archivesName.set("AppName_${android.defaultConfig.versionName}_${android.defaultConfig.versionCode}")
+        }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         javaCompileOptions {
@@ -59,13 +59,14 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.VERSION_19
+        targetCompatibility = JavaVersion.VERSION_19
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    kotlin {
+        jvmToolchain(19)
     }
+
 
     buildFeatures {
         viewBinding = true
@@ -84,7 +85,12 @@ android {
         disable += "NullSafeMutableLiveData"
     }
 }
-
+configurations.all {
+    resolutionStrategy {
+        // Ép buộc loại bỏ module cũ gây xung đột
+        exclude(group = "org.jetbrains.kotlin", module = "kotlin-android-extensions-runtime")
+    }
+}
 dependencies {
     implementation(libs.kotzilla.sdk)
 
@@ -99,7 +105,6 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
-    implementation(project(":LibAds"))
 
     // Crash recovery
     implementation(libs.lib.recovery)
@@ -107,12 +112,13 @@ dependencies {
     // ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
 
-    // Koin
-    implementation(libs.koin.android)
+    // Dependency injection
+    implementation(libs.hilt.android)
+    ksp(libs.hilt.compiler)
 
     // Glide
     api(libs.glide)
-    annotationProcessor(libs.glide.compiler)
+    ksp(libs.glide.compiler)
 
     // Firebase
     implementation(platform(libs.firebase.bom))
@@ -126,7 +132,8 @@ dependencies {
 
     // Retrofit2
     implementation(libs.retrofit)
-    implementation(libs.converter.gson)
+    implementation(libs.converter.moshi)
+    implementation(libs.moshi.kotlin)
 
     // Okhttp3
     implementation(platform(libs.okhttp.bom))
@@ -163,4 +170,6 @@ dependencies {
 
     // Roundable layout
     implementation(libs.roundablelayout)
+    implementation(libs.dolphin.ads)
+
 }

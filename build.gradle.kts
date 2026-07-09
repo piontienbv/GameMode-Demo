@@ -9,4 +9,5 @@ plugins {
     alias(libs.plugins.google.firebase.crashlytics) apply false
     alias(libs.plugins.google.firebase.perf) apply false
     alias(libs.plugins.kotzilla) apply false
+    alias(libs.plugins.hilt.android) apply false
 }

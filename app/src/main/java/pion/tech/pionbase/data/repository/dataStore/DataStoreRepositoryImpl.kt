@@ -10,10 +10,13 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import pion.tech.pionbase.util.Result
+import javax.inject.Inject
 
-class DataStoreRepositoryImpl(
+class DataStoreRepositoryImpl
+    @Inject
+    constructor(
     private val dataStore: DataStore<Preferences>,
-) : DataStoreRepository {
+    ) : DataStoreRepository {
     private val isPremiumKey = booleanPreferencesKey("isPremiumKey")
     private val tokenKey = stringPreferencesKey("tokenKey")
 

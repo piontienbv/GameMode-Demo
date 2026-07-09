@@ -5,11 +5,12 @@ import android.content.Intent
 import androidx.core.net.toUri
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
-import pion.datlt.libads.iap.IapController
-import pion.datlt.libads.AdsController
-import pion.datlt.libads.utils.isNeedToShowConsent
-import pion.datlt.libads.utils.resetConsent
-import pion.datlt.libads.utils.showPolicyForm
+import com.pion.libads.adhelper.isNeedToShowConsent
+import com.pion.libads.adhelper.openAdsInspector
+import com.pion.libads.adhelper.resetConsent
+import com.pion.libads.adhelper.showConsentForm
+import com.pion.libads.iaphelper.resetIap
+
 import pion.tech.pionbase.BuildConfig
 import pion.tech.pionbase.R
 import pion.tech.pionbase.feature.setting.dialog.AdvertisementDialog
@@ -76,7 +77,7 @@ fun SettingFragment.policyEvent() {
             val browserIntent =
                 Intent(
                     Intent.ACTION_VIEW,
-                    "https://sites.google.com/piontech.co/voicelockscreen".toUri(),
+                    "https://sites.google.com/piontech.co/3d-live-wallpaper".toUri(),
                 )
             startActivity(browserIntent)
         }
@@ -86,40 +87,43 @@ fun SettingFragment.policyEvent() {
 fun SettingFragment.resetIapEvent() {
     binding.btnResetIap.isVisible = BuildConfig.DEBUG
     binding.btnResetIap.setPreventDoubleClick {
-        IapController.resetIap(requireActivity())
+        resetIap(requireActivity())
     }
 }
 
 fun SettingFragment.gdprEvent() {
     binding.btnGdpr.setPreventDoubleClickScaleView {
         runCatching {
-            AdsController.getInstance().showPolicyForm(
-                onShow = {
+            showConsentForm(
+                activity = activity,
+                onFormShowed = {
                     // do nothing
                 },
-                onError = {
+                onShowedError = {code: Int, error: String ->
                     // do nothing
                 },
             )
         }
     }
-
-    if (AdsController.getInstance().isNeedToShowConsent() || BuildConfig.DEBUG) {
-        binding.btnGdpr.isVisible = true
-    } else {
-        binding.btnGdpr.isVisible = false
-    }
+    binding.btnGdpr.isVisible = isNeedToShowConsent() || BuildConfig.DEBUG
 }
 
 fun SettingFragment.resetGDPR() {
-    if (BuildConfig.DEBUG) {
-        binding.btnResetGdpr.isVisible = true
-        binding.btnResetGdpr.setPreventDoubleClickScaleView {
-            runCatching {
-                AdsController.getInstance().resetConsent()
+    binding.btnResetGdpr.isVisible = BuildConfig.DEBUG
+    binding.btnResetGdpr.setPreventDoubleClickScaleView {
+        runCatching {
+            resetConsent()
+        }
+    }
+}
+
+fun SettingFragment.openInspectorEvent() {
+ /*   binding.btnOpenInspector.isVisible = BuildConfig.DEBUG
+    binding.btnOpenInspector.setPreventDoubleClickScaleView {
+        runCatching {
+            openAdsInspector { errorCode, errorMessage ->
+
             }
         }
-    } else {
-        binding.btnResetGdpr.isVisible = false
-    }
+    }*/
 }

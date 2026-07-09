@@ -1,5 +1,9 @@
 package pion.tech.pionbase.data.model.template
 
+import android.os.Parcelable
+import kotlinx.parcelize.Parcelize
+
+@Parcelize
 data class TemplateUIModel(
     val name: String? = null,
     val duration: String? = null,
@@ -11,7 +15,7 @@ data class TemplateUIModel(
     val imageModel: String? = null,
     val categoryId: String? = null,
     val countryId: String? = null,
-)
+) : Parcelable
 
 fun TemplateDtoModel.toPresentation() =
     TemplateUIModel(

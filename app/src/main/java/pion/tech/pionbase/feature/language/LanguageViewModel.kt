@@ -1,55 +1,106 @@
 package pion.tech.pionbase.feature.language
 
+import android.os.Parcelable
+import androidx.lifecycle.SavedStateHandle
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.parcelize.Parcelize
 import pion.tech.pionbase.base.BaseViewModel
 import pion.tech.pionbase.data.model.language.LanguageUIModel
 import pion.tech.pionbase.data.model.language.toPresentation
 import pion.tech.pionbase.data.repository.languageRepository.LanguageRepository
-import pion.tech.pionbase.util.handleApiCall
+import pion.tech.pionbase.util.Result
+import javax.inject.Inject
 
-class LanguageViewModel(
-    private val repository: LanguageRepository,
-) : BaseViewModel<LanguageUiState, Nothing>(LanguageUiState()) {
+@HiltViewModel
+class LanguageViewModel
+    @Inject
+    constructor(
+        savedStateHandle: SavedStateHandle,
+        initialState: LanguageUiState,
+        private val repository: LanguageRepository,
+    ) : BaseViewModel<LanguageUiState, LanguagePartialState, LanguageIntent>(
+            savedStateHandle = savedStateHandle,
+            initialState = initialState,
+        ) {
+        init {
+            setIntent(LanguageIntent.LoadLanguages)
+        }
 
-    init {
-        loadLanguages()
-    }
+        fun selectLanguage(item: LanguageUIModel) {
+            setIntent(LanguageIntent.SelectLanguage(item.localeCode))
+        }
 
-    private fun loadLanguages() {
-        setState { copy(isLoading = true, error = null) }
+        fun getSelectedLanguage(): LanguageUIModel? = uiState.value.selectedLanguage
 
-        handleApiCall(
-            apiCall = { repository.getLanguage() },
-            onSuccess = { dtoList ->
-                val languages = dtoList.map { it.toPresentation() }
-                setState { copy(isLoading = false, languages = languages, error = null) }
-            },
-            onError = { throwable ->
-                setState { copy(isLoading = false, error = throwable) }
-            },
-        )
-    }
-
-    fun selectLanguage(item: LanguageUIModel) {
-        val current = uiState.value.languages ?: return
-        val updatedList =
-            current.map { language ->
-                language.copy(isSelected = language.localeCode == item.localeCode)
+        override fun mapIntents(intent: LanguageIntent): Flow<LanguagePartialState> =
+            when (intent) {
+                LanguageIntent.LoadLanguages -> loadLanguages()
+                is LanguageIntent.SelectLanguage ->
+                    flow { emit(LanguagePartialState.LanguageSelected(intent.localeCode)) }
             }
 
-        setState {
-            copy(
-                languages = updatedList,
-                selectedLanguage = updatedList.firstOrNull { it.isSelected },
-            )
-        }
+        override fun reduceUiState(
+            previousState: LanguageUiState,
+            partialState: LanguagePartialState,
+        ): LanguageUiState =
+            when (partialState) {
+                LanguagePartialState.Loading -> previousState.copy(isLoading = true, error = null)
+                is LanguagePartialState.Loaded ->
+                    previousState.copy(
+                        isLoading = false,
+                        languages = partialState.languages,
+                        selectedLanguage = partialState.languages.firstOrNull { it.isSelected },
+                        error = null,
+                    )
+                is LanguagePartialState.Failed ->
+                    previousState.copy(
+                        isLoading = false,
+                        error = partialState.message,
+                    )
+                is LanguagePartialState.LanguageSelected -> {
+                    val updatedLanguages =
+                        previousState.languages.map { language ->
+                            language.copy(isSelected = language.localeCode == partialState.localeCode)
+                        }
+                    previousState.copy(
+                        languages = updatedLanguages,
+                        selectedLanguage = updatedLanguages.firstOrNull { it.isSelected },
+                    )
+                }
+            }
+
+        private fun loadLanguages(): Flow<LanguagePartialState> =
+            flow {
+                emit(LanguagePartialState.Loading)
+                repository.getLanguage().collect { result ->
+                    when (result) {
+                        is Result.Success ->
+                            emit(LanguagePartialState.Loaded(result.data.map { it.toPresentation() }))
+                        is Result.Error ->
+                            emit(LanguagePartialState.Failed(result.error.message.orEmpty()))
+                    }
+                }
+            }
     }
 
-    fun getSelectedLanguage(): LanguageUIModel? = uiState.value.selectedLanguage
+sealed interface LanguageIntent {
+    data object LoadLanguages : LanguageIntent
+    data class SelectLanguage(val localeCode: String) : LanguageIntent
 }
 
+sealed interface LanguagePartialState {
+    data object Loading : LanguagePartialState
+    data class Loaded(val languages: List<LanguageUIModel>) : LanguagePartialState
+    data class Failed(val message: String) : LanguagePartialState
+    data class LanguageSelected(val localeCode: String) : LanguagePartialState
+}
+
+@Parcelize
 data class LanguageUiState(
     val isLoading: Boolean = false,
-    val languages: List<LanguageUIModel>? = null,
+    val languages: List<LanguageUIModel> = emptyList(),
     val selectedLanguage: LanguageUIModel? = null,
-    val error: Throwable? = null,
-)
+    val error: String? = null,
+) : Parcelable

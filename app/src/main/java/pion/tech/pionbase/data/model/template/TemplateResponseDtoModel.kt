@@ -1,16 +1,16 @@
 package pion.tech.pionbase.data.model.template
 
-import com.google.gson.annotations.SerializedName
+import com.squareup.moshi.Json
 
 data class TemplateResponseDtoModel(
-    @SerializedName("id")
+    @Json(name = "id")
     val id: String,
-    @SerializedName("name")
+    @Json(name = "name")
     val name: String,
-    @SerializedName("status")
+    @Json(name = "status")
     val status: Boolean,
-    @SerializedName("is_pro")
+    @Json(name = "is_pro")
     val isPro: Boolean? = null,
-    @SerializedName("custom_fields")
+    @Json(name = "custom_fields")
     val customField: TemplateDtoModel,
 )

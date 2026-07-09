@@ -2,10 +2,12 @@ package pion.tech.pionbase.feature.changeLanguage
 
 import android.animation.ValueAnimator
 import android.view.View
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import pion.tech.pionbase.base.BaseFragment
 import pion.tech.pionbase.databinding.FragmentChangeLanguageBinding
 
+@AndroidEntryPoint
 class ChangeLanguageFragment :
     BaseFragment<FragmentChangeLanguageBinding, ChangeLanguageViewModel>(
         FragmentChangeLanguageBinding::inflate,
@@ -16,7 +18,6 @@ class ChangeLanguageFragment :
 
     override fun init(view: View) {
         initView()
-        preloadAndNav()
     }
 
     override fun subscribeObserver(view: View) {

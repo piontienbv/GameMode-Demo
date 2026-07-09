@@ -1,26 +1,26 @@
 package pion.tech.pionbase.data.model.template
 
-import com.google.gson.annotations.SerializedName
+import com.squareup.moshi.Json
 
 data class TemplateDtoModel(
-    @SerializedName("name")
+    @Json(name = "name")
     val name: String? = null,
-    @SerializedName("duration")
+    @Json(name = "duration")
     val duration: String? = null,
-    @SerializedName("video_preview")
+    @Json(name = "video_preview")
     val videoPreview: String? = null,
-    @SerializedName("aspect_ratio")
+    @Json(name = "aspect_ratio")
     val aspectRatio: String? = null,
-    @SerializedName("music")
+    @Json(name = "music")
     val music: String? = null,
-    @SerializedName("thumbnail")
+    @Json(name = "thumbnail")
     val thumbnail: String? = null,
-    @SerializedName("template_type")
+    @Json(name = "template_type")
     val templateType: String? = null,
-    @SerializedName("image_model")
+    @Json(name = "image_model")
     val imageModel: String? = null,
-    @SerializedName("category_id")
+    @Json(name = "category_id")
     val categoryId: String? = null,
-    @SerializedName("country_id")
+    @Json(name = "country_id")
     val countryId: String? = null,
 )

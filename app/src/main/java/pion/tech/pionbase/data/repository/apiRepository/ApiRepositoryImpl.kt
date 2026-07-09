@@ -9,10 +9,13 @@ import pion.tech.pionbase.data.model.appCategory.AppCategoryDtoModel
 import pion.tech.pionbase.data.model.template.TemplateDtoModel
 import pion.tech.pionbase.data.remote.ApiInterface
 import pion.tech.pionbase.util.Result
+import javax.inject.Inject
 
-class ApiRepositoryImpl(
+class ApiRepositoryImpl
+    @Inject
+    constructor(
     private val apiInterface: ApiInterface,
-) : ApiRepository {
+    ) : ApiRepository {
     override fun getAppCategory(): Flow<Result<List<AppCategoryDtoModel>>> =
         flow<Result<List<AppCategoryDtoModel>>> {
             emit(Result.Success(apiInterface.getAppCategory().dataResponse))
