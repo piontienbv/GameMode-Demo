@@ -1,5 +1,6 @@
 package pion.tech.pionbase.feature.changeLanguage
 
+import android.animation.Animator
 import android.animation.ValueAnimator
 import android.view.animation.LinearInterpolator
 import kotlinx.coroutines.Deferred
@@ -32,6 +33,12 @@ fun ChangeLanguageFragment.startProgressAnimation() {
                     binding.progressBar.progress = progress
                 }
             }
+            addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: Animator) {
+                    goToNextScreen()
+                }
+            })
+
             start()
         }
 }

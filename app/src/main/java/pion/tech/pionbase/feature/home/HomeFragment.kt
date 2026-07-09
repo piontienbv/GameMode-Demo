@@ -40,18 +40,10 @@ class HomeFragment :
             .map { it.installedApps }
             .distinctUntilChanged()
             .collectFlowOnView(viewLifecycleOwner) { installedApps ->
+                Timber.tag("LIST_APP").d("${installedApps.size}")
                 adapter.submitList(installedApps)
             }
 
-        // Observe loading state
-//        viewModel.uiState
-//            .map { it.isLoading }
-//            .distinctUntilChanged()
-//            .collectFlowOnView(viewLifecycleOwner) { isLoading ->
-//                showHideLoading(isLoading)
-//            }
-
-        // Observe error state
         viewModel.uiState
             .map { it.error }
             .distinctUntilChanged()
@@ -60,16 +52,6 @@ class HomeFragment :
                     displayToast("Failed to load installed apps")
                 }
             }
-
-        // Observe CommonViewModel state for template loading if needed
-//        commonViewModel.uiState
-//            .map { it.templateState.isLoading }
-//            .distinctUntilChanged()
-//            .collectFlowOnView(viewLifecycleOwner) { isLoadingTemplate ->
-//                if (isLoadingTemplate) {
-//                    showHideLoading(true)
-//                }
-//            }
     }
 
     override fun onDialogPositiveClick() {
