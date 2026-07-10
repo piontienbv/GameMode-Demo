@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.parcelize.Parcelize
-import pion.tech.pionbase.base.BaseViewModel
+import pion.tech.pionbase.base.BaseMviViewModel
 import pion.tech.pionbase.data.model.installedApp.InstalledAppUIModel
 import pion.tech.pionbase.data.model.installedApp.toPresentation
 import pion.tech.pionbase.data.repository.installedAppRepository.InstalledAppsRepository
@@ -20,7 +20,7 @@ class HomeViewModel
         savedStateHandle: SavedStateHandle,
         initialState: HomeUiState,
         private val installedAppsRepository: InstalledAppsRepository,
-    ) : BaseViewModel<HomeUiState, HomePartialState, HomeIntent>(
+    ) : BaseMviViewModel<HomeUiState, HomePartialState, HomeIntent>(
             savedStateHandle = savedStateHandle,
             initialState = initialState,
         ) {

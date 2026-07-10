@@ -2,7 +2,7 @@ package pion.tech.pionbase.feature.splash
 
 import androidx.lifecycle.SavedStateHandle
 import dagger.hilt.android.lifecycle.HiltViewModel
-import pion.tech.pionbase.base.BaseViewModel
+import pion.tech.pionbase.base.BaseMviViewModel
 import pion.tech.pionbase.base.EmptyIntent
 import pion.tech.pionbase.base.EmptyPartialState
 import pion.tech.pionbase.base.EmptyUiState
@@ -16,7 +16,7 @@ class SplashViewModel
     constructor(
         savedStateHandle: SavedStateHandle,
         initialState: EmptyUiState,
-    ) : BaseViewModel<EmptyUiState, EmptyPartialState, EmptyIntent>(
+    ) : BaseMviViewModel<EmptyUiState, EmptyPartialState, EmptyIntent>(
             savedStateHandle = savedStateHandle,
             initialState = initialState,
         ) {

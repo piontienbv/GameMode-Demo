@@ -4,7 +4,12 @@ Tài liệu này giải thích mô hình MVI hiện tại của project, cách s
 
 ## Tổng Quan
 
-Project hiện dùng MVI ở presentation layer với pipeline cố định trong `BaseViewModel`:
+Project hiện hỗ trợ hai kiểu base ViewModel:
+
+- `BaseViewModel<State, Event>`: MVVM truyền thống, phù hợp màn đơn giản.
+- `BaseMviViewModel<UiState, PartialState, Intent>`: MVI có intent queue, reducer, và `SavedStateHandle`.
+
+MVI dùng pipeline cố định trong `BaseMviViewModel`:
 
 ```text
 UI action
@@ -24,6 +29,34 @@ Các file chính:
 - `app/src/main/java/pion/tech/pionbase/feature/home/HomeViewModel.kt`
 - `app/src/main/java/pion/tech/pionbase/feature/language/LanguageViewModel.kt`
 - `app/src/main/java/pion/tech/pionbase/app/CommonViewModel.kt`
+
+## Chọn Base ViewModel
+
+### BaseViewModel cho MVVM truyền thống
+
+Dùng khi màn hình đơn giản, ít action async cạnh tranh nhau, hoặc không cần reducer/intent queue.
+
+```kotlin
+class SimpleViewModel(
+    repository: Repository,
+) : BaseViewModel<SimpleUiState, Nothing>(SimpleUiState()) {
+    fun loadData() {
+        setState { copy(isLoading = true) }
+        // call repository, then setState { ... }
+    }
+}
+```
+
+API chính:
+
+- `uiState: StateFlow<State>`
+- `uiEvent`
+- `setState { copy(...) }`
+- `setEvent(event)`
+
+### BaseMviViewModel cho MVI
+
+Dùng khi màn có nhiều intent async, cần partial state được apply theo đúng thứ tự submit, hoặc muốn reducer thuần để dễ test.
 
 ## Thành Phần Chính
 
@@ -139,9 +172,9 @@ Quy tắc quan trọng:
 - Không launch coroutine trong reducer.
 - Không log, navigate, show toast, hoặc tạo side effect trong reducer.
 
-## BaseViewModel Hoạt Động Như Thế Nào
+## BaseMviViewModel Hoạt Động Như Thế Nào
 
-`BaseViewModel` giữ queue intent bằng `MutableSharedFlow`.
+`BaseMviViewModel` giữ queue intent bằng `MutableSharedFlow`.
 
 ```kotlin
 private val intents = MutableSharedFlow<Intent>()
@@ -175,7 +208,7 @@ intents
 
 ## UiStateMachine và Process Death
 
-State không được giữ bằng `MutableStateFlow` trực tiếp trong ViewModel con. `BaseViewModel` dùng `UiStateMachine`:
+State không được giữ bằng `MutableStateFlow` trực tiếp trong ViewModel con. `BaseMviViewModel` dùng `UiStateMachine`:
 
 ```kotlin
 private val uiStateMachine = savedStateHandle.asUiStateMachine(initialState)
@@ -213,7 +246,7 @@ class HomeViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     initialState: HomeUiState,
     private val installedAppsRepository: InstalledAppsRepository,
-) : BaseViewModel<HomeUiState, HomePartialState, HomeIntent>(
+) : BaseMviViewModel<HomeUiState, HomePartialState, HomeIntent>(
     savedStateHandle = savedStateHandle,
     initialState = initialState,
 )
@@ -262,7 +295,7 @@ class ProfileViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     initialState: ProfileUiState,
     private val repository: ProfileRepository,
-) : BaseViewModel<ProfileUiState, ProfilePartialState, ProfileIntent>(
+) : BaseMviViewModel<ProfileUiState, ProfilePartialState, ProfileIntent>(
     savedStateHandle = savedStateHandle,
     initialState = initialState,
 ) {
@@ -324,7 +357,7 @@ binding.btnReload.setPreventDoubleClick {
 
 ## One-Time Event
 
-`BaseViewModel` hiện chỉ quản lý pipeline state: `Intent -> PartialState -> UiState`.
+`BaseMviViewModel` hiện chỉ quản lý pipeline state: `Intent -> PartialState -> UiState`.
 
 Nếu một màn cần one-time event, khai báo `Channel` riêng ngay trong ViewModel đó thay vì đưa vào base.
 
@@ -419,4 +452,4 @@ private fun loadInstalledApps(): Flow<HomePartialState> =
 - Không gọi repository trong reducer.
 - Không update state trực tiếp từ coroutine callback.
 - Không lưu `Throwable`, `Context`, `View`, `Drawable` trực tiếp vào state trừ khi dùng `@IgnoredOnParcel` và chấp nhận mất field sau restore.
-- Nếu cần event, khai báo riêng trong ViewModel cụ thể; không đưa vào `BaseViewModel`.
+- Nếu cần event trong MVI, khai báo riêng trong ViewModel cụ thể; không đưa vào `BaseMviViewModel`.

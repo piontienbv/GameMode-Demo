@@ -14,9 +14,13 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.scan
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
@@ -39,7 +43,25 @@ sealed interface EmptyPartialState {
     data object NoChange : EmptyPartialState
 }
 
-abstract class BaseViewModel<UiState : Parcelable, PartialState, Intent>(
+abstract class BaseViewModel<State, Event>(
+    initialState: State,
+) : ViewModel() {
+    private val _uiState = MutableStateFlow(initialState)
+    val uiState: StateFlow<State> = _uiState.asStateFlow()
+
+    private val _uiEvent = Channel<Event>(Channel.BUFFERED)
+    val uiEvent = _uiEvent.receiveAsFlow()
+
+    protected fun setState(reduce: State.() -> State) {
+        _uiState.update { it.reduce() }
+    }
+
+    protected suspend fun setEvent(event: Event) {
+        _uiEvent.send(event)
+    }
+}
+
+abstract class BaseMviViewModel<UiState : Parcelable, PartialState, Intent>(
     savedStateHandle: SavedStateHandle,
     initialState: UiState,
 ) : ViewModel() {

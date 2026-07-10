@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.parcelize.Parcelize
-import pion.tech.pionbase.base.BaseViewModel
+import pion.tech.pionbase.base.BaseMviViewModel
 import pion.tech.pionbase.data.model.appCategory.AppCategoryUIModel
 import pion.tech.pionbase.data.model.appCategory.toPresentation
 import pion.tech.pionbase.data.model.template.TemplateUIModel
@@ -24,7 +24,7 @@ class CommonViewModel
         initialState: CommonUiState,
         private val apiRepository: ApiRepository,
         private val dataStoreRepository: DataStoreRepository,
-    ) : BaseViewModel<CommonUiState, CommonPartialState, CommonIntent>(
+    ) : BaseMviViewModel<CommonUiState, CommonPartialState, CommonIntent>(
             savedStateHandle = savedStateHandle,
             initialState = initialState,
         ) {

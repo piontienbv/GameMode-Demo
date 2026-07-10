@@ -3,19 +3,8 @@ package pion.tech.pionbase.feature.changeLanguage
 import android.animation.Animator
 import android.animation.ValueAnimator
 import android.view.animation.LinearInterpolator
-import kotlinx.coroutines.Deferred
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
 import pion.tech.pionbase.R
-import pion.tech.pionbase.base.launchMain
 import pion.tech.pionbase.util.AppRemoteConfig
-import pion.tech.pionbase.util.OnboardAds
-import pion.tech.pionbase.util.OnboardFullAds
-import timber.log.Timber
-import kotlin.coroutines.resume
-
 fun ChangeLanguageFragment.initView() {
     onSystemBack {
     }

@@ -6,7 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.parcelize.Parcelize
-import pion.tech.pionbase.base.BaseViewModel
+import pion.tech.pionbase.base.BaseMviViewModel
 import pion.tech.pionbase.data.model.language.LanguageUIModel
 import pion.tech.pionbase.data.model.language.toPresentation
 import pion.tech.pionbase.data.repository.languageRepository.LanguageRepository
@@ -20,7 +20,7 @@ class LanguageViewModel
         savedStateHandle: SavedStateHandle,
         initialState: LanguageUiState,
         private val repository: LanguageRepository,
-    ) : BaseViewModel<LanguageUiState, LanguagePartialState, LanguageIntent>(
+    ) : BaseMviViewModel<LanguageUiState, LanguagePartialState, LanguageIntent>(
             savedStateHandle = savedStateHandle,
             initialState = initialState,
         ) {
