@@ -12,11 +12,23 @@ import pion.tech.pionbase.data.repository.installedAppRepository.InstalledAppsRe
 import pion.tech.pionbase.data.repository.installedAppRepository.InstalledAppsRepositoryImpl
 import pion.tech.pionbase.data.repository.languageRepository.LanguageRepository
 import pion.tech.pionbase.data.repository.languageRepository.LanguageRepositoryImpl
+import pion.tech.pionbase.feature.gamebooster.data.GameModeRepository
+import pion.tech.pionbase.feature.gamebooster.data.GameModeRepositoryImpl
+import pion.tech.pionbase.feature.gamebooster.data.RamManagerImpl
+import pion.tech.pionbase.feature.gamebooster.domain.RamManager
 import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds
+    @Singleton
+    abstract fun bindGameModeRepository(impl: GameModeRepositoryImpl): GameModeRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindRamManager(impl: RamManagerImpl): RamManager
+
     @Binds
     @Singleton
     abstract fun bindDataStoreRepository(impl: DataStoreRepositoryImpl): DataStoreRepository

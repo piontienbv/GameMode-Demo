@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/white"
+    android:gravity="center_vertical" android:orientation="horizontal" android:padding="16dp">
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/tv_name" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/game_booster_text" android:textStyle="bold" tools:text="Mobile Legends" />
+        <TextView android:id="@+id/tv_status" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/game_booster_text_secondary" tools:text="Installed" />
+    </LinearLayout>
+    <Button android:id="@+id/btn_select" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/game_vpn_select" />
+</LinearLayout>

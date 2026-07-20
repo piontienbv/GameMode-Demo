@@ -1,5 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="game_vpn_title">Game VPN</string>
+    <string name="game_vpn_demo_data">Demo data</string>
+    <string name="game_vpn_search">Search games</string>
+    <string name="game_vpn_add_app">Add app</string>
+    <string name="game_vpn_select">Select</string>
+    <string name="game_vpn_installed">Installed</string>
+    <string name="game_vpn_not_installed">Not installed</string>
+    <string name="game_vpn_measure_explanation">We measure routes to accelerator nodes. This feature does not claim to change RAM, FPS, or CPU performance.</string>
+    <string name="game_vpn_find_server">Find best accelerator</string>
+    <string name="game_vpn_choose_server">Choose accelerator</string>
+    <string name="game_vpn_connect">Connect</string>
+    <string name="game_vpn_connection_details">Connection details</string>
+    <string name="game_vpn_start_game">Start game</string>
+    <string name="game_vpn_disconnect">Disconnect</string>
+    <string name="game_vpn_diagnostics">Diagnostics</string>
+    <string name="game_vpn_diagnostics_help">Diagnostics is enabled for this MVP so measurements use the tunnel. Verify with an installed launcher app: compare its public IP before and after connection, then verify an app outside the allowlist still uses the direct connection.</string>
     <string name="admob_application_id" translatable="false">ca-app-pub-2222869408518511~9607465111</string>
     <string name="please_wait" translatable="false">Please wait!</string>
     <string name="app_name" translatable="false">Pion base</string>
@@ -30,4 +46,21 @@
     <string name="please_select_language">Please select language</string>
     <string name="do_you_want_to_exit">Do you want to exit?</string>
     <string name="exit">Exit</string>
+    <string name="game_booster_title">Game Booster</string>
+    <string name="game_booster_game_mode">Game Mode</string>
+    <string name="game_booster_game_mode_description">Apply enabled protections while you play</string>
+    <string name="game_booster_features">PROTECTIONS</string>
+    <string name="game_booster_dnd">Silence notifications</string>
+    <string name="game_booster_call_blocking">Reject incoming calls</string>
+    <string name="game_booster_permission_granted">System access granted</string>
+    <string name="game_booster_permission_required">System access required</string>
+    <string name="game_booster_dnd_denied">Notification policy access was not granted.</string>
+    <string name="game_booster_call_role_denied">Call screening role was not granted.</string>
+    <string name="game_booster_call_role_unavailable">Call screening is unavailable on this device.</string>
+    <string name="game_booster_action_failed">Could not update Game Mode. Check system access and try again.</string>
+    <string name="game_booster_ram_title">Free RAM</string>
+    <string name="game_booster_ram_description">Close eligible background apps before starting your game</string>
+    <string name="game_booster_boost_now">Boost Now</string>
+    <string name="game_booster_ram_scanning">Reclaiming memory</string>
+    <string name="game_booster_ram_success">Freed %1$d MB RAM!</string>
 </resources>

@@ -13,7 +13,7 @@ roundablelayout = "1.1.4"
 roundedimageview = "2.3.0"
 compileSdkVersion = "36"
 minSdkVersion = "28"
-targetSdkVersion = "35"
+targetSdkVersion = "36"
 dolphinAds = "1.0.4-alpha27"
 hilt = "2.59.2"
 agp = "9.1.1"
@@ -49,6 +49,9 @@ viewpager2 = "1.1.0"
 leakcanary = "2.14"
 firebaseConfigKtx = "22.1.0"
 kotzilla = "1.4.2"
+wireguardTunnel = "1.0.20260102"
+coroutinesTest = "1.11.0"
+mockwebserver = "5.4.0"
 
 [libraries]
 androidx-appcompat-resources = { module = "androidx.appcompat:appcompat-resources", version.ref = "appcompat" }
@@ -117,6 +120,9 @@ androidx-media3-exoplayer-rtsp = { module = "androidx.media3:media3-exoplayer-rt
 google-firebase-config-ktx = { group = "com.google.firebase", name = "firebase-config-ktx", version.ref = "firebaseConfigKtx" }
 kotzilla-sdk = { group = "io.kotzilla", name = "kotzilla-sdk", version.ref = "kotzilla" }
 dolphin-ads = { module = "com.github.piontech96:Dolphin-Ads", version.ref = "dolphinAds" }
+wireguard-tunnel = { module = "com.wireguard.android:tunnel", version.ref = "wireguardTunnel" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutinesTest" }
+okhttp3-mockwebserver = { module = "com.squareup.okhttp3:mockwebserver", version.ref = "mockwebserver" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

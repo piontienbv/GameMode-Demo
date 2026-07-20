@@ -27,6 +27,8 @@ class HomeFragment :
     override fun init(view: View) {
         initView()
         settingEvent()
+        gameBoosterEvent()
+        gameVpnEvent()
         showDemoDialogEvent()
         onBackEvent()
 

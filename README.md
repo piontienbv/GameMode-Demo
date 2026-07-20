@@ -1,5 +1,17 @@
 # Pion-Base
 
+## Game VPN Booster MVP
+
+Game VPN is a View-system feature under `feature/gamevpn`; the existing DND/call/RAM Game Booster remains separate. Use `mockDebug` for the fully offline deterministic demo and `realDebug`/`realRelease` for the Retrofit + official WireGuard tunnel implementation.
+
+```powershell
+.\gradlew.bat :app:assembleMockDebug :app:testMockDebugUnitTest
+.\gradlew.bat :app:assembleRealDebug :app:testRealDebugUnitTest
+.\gradlew.bat :app:assembleRealRelease
+```
+
+Real Mode requires replacing `GAME_VPN_BASE_URL` with an HTTPS backend, deploying UDP echo/HTTPS probe endpoints, and configuring WireGuard edges. Compile success does not establish an end-to-end handshake, NAT, exit IP, or per-app routing. See [architecture](docs/architecture.md), [measurement](docs/network-measurement.md), [server demo](docs/wireguard-server-demo.md), and the [OpenAPI contract](docs/backend-openapi.yaml).
+
 Android template project sử dụng single-Activity với Jetpack Navigation Component, Hilt, Retrofit/Moshi, Room, DataStore, Glide và presentation layer linh hoạt giữa MVVM truyền thống và MVI.
 
 ![Kiến trúc ứng dụng](https://developer.android.com/static/topic/libraries/architecture/images/mad-arch-overview.png)

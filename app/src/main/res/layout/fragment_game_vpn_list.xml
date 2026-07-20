@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/game_booster_background"
+    android:orientation="vertical"
+    android:padding="20dp"
+    tools:context=".feature.gamevpn.presentation.GameVpnListFragment">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/game_vpn_title" android:textColor="@color/game_booster_text" android:textSize="26sp" android:textStyle="bold" />
+    <TextView android:id="@+id/tv_demo_badge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="6dp" android:background="@drawable/bg_rounded" android:padding="6dp"
+        android:text="@string/game_vpn_demo_data" android:textColor="@color/game_booster_success" android:visibility="gone" />
+    <EditText android:id="@+id/et_search" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:hint="@string/game_vpn_search" android:inputType="text" />
+    <Button android:id="@+id/btn_add_app" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="@string/game_vpn_add_app" />
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/rv_games" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+        tools:listitem="@layout/item_game_vpn_app" />
+</LinearLayout>

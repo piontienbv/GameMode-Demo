@@ -1,0 +1,12 @@
+{
+  "sessionId": "sample-session-id",
+  "serverPublicKey": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+  "endpointHost": "edge.example.com",
+  "endpointPort": 51820,
+  "clientAddresses": ["10.66.0.2/32"],
+  "allowedIps": ["0.0.0.0/0", "::/0"],
+  "dnsServers": ["1.1.1.1"],
+  "gamePackageName": "com.example.game",
+  "expiresAtEpochMs": 1893456000000,
+  "persistentKeepaliveSeconds": 25
+}

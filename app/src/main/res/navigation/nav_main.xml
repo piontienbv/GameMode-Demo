@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_main.xml"
-    app:startDestination="@id/splashFragment">
+    app:startDestination="@id/homeFragment">
 
     <fragment
         android:id="@+id/splashFragment"
@@ -29,7 +29,51 @@
         <action
             android:id="@+id/action_homeFragment_to_settingFragment"
             app:destination="@id/settingFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_gameBoosterFragment"
+            app:destination="@id/gameBoosterFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_gameVpnListFragment"
+            app:destination="@id/gameVpnListFragment" />
     </fragment>
+    <fragment
+        android:id="@+id/gameBoosterFragment"
+        android:name="pion.tech.pionbase.feature.gamebooster.GameBoosterFragment"
+        android:label="GameBoosterFragment"
+        tools:layout="@layout/fragment_game_booster" />
+    <fragment
+        android:id="@+id/gameVpnListFragment"
+        android:name="pion.tech.pionbase.feature.gamevpn.presentation.GameVpnListFragment"
+        android:label="Game VPN"
+        tools:layout="@layout/fragment_game_vpn_list">
+        <action android:id="@+id/action_gameVpnListFragment_to_gameVpnBoostDetailFragment" app:destination="@id/gameVpnBoostDetailFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/gameVpnBoostDetailFragment"
+        android:name="pion.tech.pionbase.feature.gamevpn.presentation.GameVpnBoostDetailFragment"
+        android:label="Boost details"
+        tools:layout="@layout/fragment_game_vpn_boost_detail">
+        <action android:id="@+id/action_gameVpnBoostDetailFragment_to_gameVpnServerSelectionFragment" app:destination="@id/gameVpnServerSelectionFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/gameVpnServerSelectionFragment"
+        android:name="pion.tech.pionbase.feature.gamevpn.presentation.GameVpnServerSelectionFragment"
+        android:label="Server selection"
+        tools:layout="@layout/fragment_game_vpn_server_selection">
+        <action android:id="@+id/action_gameVpnServerSelectionFragment_to_gameVpnConnectionDetailsFragment" app:destination="@id/gameVpnConnectionDetailsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/gameVpnConnectionDetailsFragment"
+        android:name="pion.tech.pionbase.feature.gamevpn.presentation.GameVpnConnectionDetailsFragment"
+        android:label="Connection details"
+        tools:layout="@layout/fragment_game_vpn_connection_details">
+        <action android:id="@+id/action_gameVpnConnectionDetailsFragment_to_gameVpnDiagnosticsFragment" app:destination="@id/gameVpnDiagnosticsFragment" />
+    </fragment>
+    <fragment
+        android:id="@+id/gameVpnDiagnosticsFragment"
+        android:name="pion.tech.pionbase.feature.gamevpn.presentation.GameVpnDiagnosticsFragment"
+        android:label="Diagnostics"
+        tools:layout="@layout/fragment_game_vpn_diagnostics" />
     <fragment
         android:id="@+id/languageFragment"
         android:name="pion.tech.pionbase.feature.language.LanguageFragment"

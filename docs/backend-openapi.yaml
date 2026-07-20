@@ -1,0 +1,79 @@
+openapi: 3.0.3
+info:
+  title: Game VPN Backend
+  version: 1.0.0
+servers:
+  - url: https://vpn-api.example.com
+paths:
+  /v1/games:
+    get:
+      responses:
+        '200':
+          description: Supported games
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Game' } } } }
+  /v1/nodes:
+    get:
+      responses:
+        '200':
+          description: Edge nodes and controlled probe targets
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Node' } } } }
+  /v1/nodes/probe-report:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { measurements: { type: array, items: { $ref: '#/components/schemas/Metrics' } } } } } } }
+      responses: { '204': { description: Accepted } }
+  /v1/tunnel-sessions:
+    post:
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateSession' } } } }
+      responses:
+        '200': { description: Short-lived client configuration, content: { application/json: { schema: { $ref: '#/components/schemas/SessionConfig' } } } }
+  /v1/tunnel-sessions/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+    get:
+      responses: { '200': { description: Status, content: { application/json: { schema: { type: object, required: [active, expiresAtEpochMs], properties: { active: { type: boolean }, expiresAtEpochMs: { type: integer, format: int64 } } } } } } }
+    delete:
+      responses: { '204': { description: Peer revoked } }
+components:
+  schemas:
+    Game:
+      type: object
+      required: [id, displayName, packageName]
+      properties: { id: { type: string }, displayName: { type: string }, packageName: { type: string } }
+    ProbeTarget:
+      type: object
+      required: [id, protocol, host, port]
+      properties: { id: { type: string }, protocol: { type: string, enum: [udp, https] }, host: { type: string }, port: { type: integer }, path: { type: string, nullable: true } }
+    Node:
+      type: object
+      required: [id, displayName, city, countryCode, host, port, probeTargets, loadRatio, availability]
+      properties:
+        id: { type: string }
+        displayName: { type: string }
+        city: { type: string }
+        countryCode: { type: string }
+        host: { type: string }
+        port: { type: integer }
+        probeTargets: { type: array, items: { $ref: '#/components/schemas/ProbeTarget' } }
+        loadRatio: { type: number, minimum: 0, maximum: 1 }
+        availability: { type: string, enum: [available, maintenance, full] }
+    Metrics:
+      type: object
+      required: [targetId, totalSamples, successfulSamples, lossRatio]
+      properties: { targetId: { type: string }, totalSamples: { type: integer }, successfulSamples: { type: integer }, medianRttMs: { type: number, nullable: true }, jitterMs: { type: number, nullable: true }, lossRatio: { type: number } }
+    CreateSession:
+      type: object
+      required: [gamePackageName, nodeId, clientPublicKey]
+      properties: { gamePackageName: { type: string }, nodeId: { type: string }, clientPublicKey: { type: string, description: Base64 WireGuard public key only } }
+    SessionConfig:
+      type: object
+      required: [sessionId, serverPublicKey, endpointHost, endpointPort, clientAddresses, allowedIps, dnsServers, gamePackageName, expiresAtEpochMs]
+      properties:
+        sessionId: { type: string }
+        serverPublicKey: { type: string }
+        endpointHost: { type: string }
+        endpointPort: { type: integer }
+        clientAddresses: { type: array, items: { type: string } }
+        allowedIps: { type: array, items: { type: string } }
+        dnsServers: { type: array, items: { type: string } }
+        gamePackageName: { type: string }
+        expiresAtEpochMs: { type: integer, format: int64 }
+        persistentKeepaliveSeconds: { type: integer, default: 25 }

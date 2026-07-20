@@ -1,4 +1,5 @@
 <resources>
+    <string name="game_vpn_title">Game VPN</string>
     <string name="admob_application_id" translatable="false">ca-app-pub-2222869408518511~9607465111</string>
     <string name="please_wait" translatable="false">Please wait!</string>
     <string name="app_name" translatable="false">Pion base</string>
@@ -26,4 +27,21 @@
     <string name="des_5">- Quảng cáo toàn màn hình xen kẽ giữa các màn hình</string>
     <string name="des_6">- Banner, quảng cáo gốc được tùy chỉnh làm thành phần của AD (thường có nhãn màu vàng)</string>
     <string name="des_7">Chúng tôi luôn cố gắng cân bằng trải nghiệm người dùng và quảng cáo</string>
+    <string name="game_booster_title">Tăng tốc trò chơi</string>
+    <string name="game_booster_game_mode">Chế độ chơi game</string>
+    <string name="game_booster_game_mode_description">Áp dụng các chế độ bảo vệ đã bật khi bạn chơi</string>
+    <string name="game_booster_features">BẢO VỆ</string>
+    <string name="game_booster_dnd">Tắt âm thông báo</string>
+    <string name="game_booster_call_blocking">Từ chối cuộc gọi đến</string>
+    <string name="game_booster_permission_granted">Đã cấp quyền hệ thống</string>
+    <string name="game_booster_permission_required">Cần cấp quyền hệ thống</string>
+    <string name="game_booster_dnd_denied">Quyền truy cập chính sách thông báo chưa được cấp.</string>
+    <string name="game_booster_call_role_denied">Vai trò sàng lọc cuộc gọi chưa được cấp.</string>
+    <string name="game_booster_call_role_unavailable">Thiết bị này không hỗ trợ sàng lọc cuộc gọi.</string>
+    <string name="game_booster_action_failed">Không thể cập nhật Chế độ chơi game. Hãy kiểm tra quyền hệ thống.</string>
+    <string name="game_booster_ram_title">Giải phóng RAM</string>
+    <string name="game_booster_ram_description">Đóng các ứng dụng nền phù hợp trước khi bắt đầu chơi</string>
+    <string name="game_booster_boost_now">Tăng tốc ngay</string>
+    <string name="game_booster_ram_scanning">Đang giải phóng bộ nhớ</string>
+    <string name="game_booster_ram_success">Đã giải phóng %1$d MB RAM!</string>
 </resources>

@@ -28,6 +28,18 @@ fun HomeFragment.settingEvent() {
     }
 }
 
+fun HomeFragment.gameBoosterEvent() {
+    binding.btnGameBooster.setPreventDoubleClickScaleView {
+        navigator.navigateTo(R.id.action_homeFragment_to_gameBoosterFragment)
+    }
+}
+
+fun HomeFragment.gameVpnEvent() {
+    binding.btnGameVpn.setPreventDoubleClickScaleView {
+        navigator.navigateTo(R.id.action_homeFragment_to_gameVpnListFragment)
+    }
+}
+
 fun HomeFragment.showDemoDialogEvent() {
     binding.btnShowDialog.setPreventDoubleClick {
         val dialog = DemoDialog.newInstance("Demo Dialog")

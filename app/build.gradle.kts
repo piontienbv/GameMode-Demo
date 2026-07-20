@@ -41,6 +41,21 @@ android {
         }
     }
 
+    flavorDimensions += "backend"
+    productFlavors {
+        create("mock") {
+            dimension = "backend"
+            versionNameSuffix = "-mock"
+            buildConfigField("boolean", "GAME_VPN_MOCK", "true")
+            buildConfigField("String", "GAME_VPN_BASE_URL", "\"https://localhost/\"")
+        }
+        create("real") {
+            dimension = "backend"
+            buildConfigField("boolean", "GAME_VPN_MOCK", "false")
+            buildConfigField("String", "GAME_VPN_BASE_URL", "\"https://vpn-api.example.com/\"")
+        }
+    }
+
     buildTypes {
         debug {
             buildConfigField("String", "BASE_URL", "\"https://api.piontech.site/stores/\"")
@@ -83,6 +98,8 @@ android {
     lint {
         // Disable problematic lint detectors that cause crashes
         disable += "NullSafeMutableLiveData"
+        // New MVP copy intentionally falls back to the default locale until translations are provided.
+        disable += "MissingTranslation"
     }
 }
 configurations.all {
@@ -111,6 +128,9 @@ dependencies {
 
     // ViewModel
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.recyclerview)
 
     // Dependency injection
     implementation(libs.hilt.android)
@@ -171,5 +191,10 @@ dependencies {
     // Roundable layout
     implementation(libs.roundablelayout)
     implementation(libs.dolphin.ads)
+
+    add("realImplementation", libs.wireguard.tunnel)
+
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.okhttp3.mockwebserver)
 
 }
