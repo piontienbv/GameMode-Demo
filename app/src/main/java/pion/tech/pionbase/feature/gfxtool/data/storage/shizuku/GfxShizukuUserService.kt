@@ -39,9 +39,9 @@ class GfxShizukuUserService : IGfxFileService.Stub() {
         val target = checkedGameDataFile(path)
         val parent = target.parentFile ?: return false
         return target.isFile &&
-            target.canRead() &&
-            parent.isDirectory &&
-            parent.canWrite()
+                target.canRead() &&
+                parent.isDirectory &&
+                parent.canWrite()
     }
 
     override fun destroy() {
@@ -84,7 +84,7 @@ internal fun checkedGameDataFile(path: String): File {
         ALLOWED_PACKAGES.any { packageName ->
             val packageRoot = File(allowedRoot, packageName).canonicalFile
             candidate == packageRoot ||
-                candidate.path.startsWith(packageRoot.path + File.separator)
+                    candidate.path.startsWith(packageRoot.path + File.separator)
         },
     ) {
         "Package is not allowlisted"
