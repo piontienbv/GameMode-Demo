@@ -1,0 +1,31 @@
+[Unit]
+Description=Game VPN FastAPI control plane
+After=network-online.target wg-quick@gamevpn0.service
+Requires=wg-quick@gamevpn0.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=gamevpn
+Group=gamevpn
+WorkingDirectory=/opt/gamevpn-backend
+EnvironmentFile=/etc/gamevpn/backend.env
+ExecStart=/opt/gamevpn-backend/.venv/bin/uvicorn gamevpn.main:app --host 127.0.0.1 --port 8080 --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=3
+AmbientCapabilities=CAP_NET_ADMIN
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+ReadWritePaths=/var/lib/gamevpn
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
+

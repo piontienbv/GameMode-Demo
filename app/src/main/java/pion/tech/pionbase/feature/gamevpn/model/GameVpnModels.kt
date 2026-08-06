@@ -48,7 +48,7 @@ data class NetworkMetrics(
 ) {
     val isValid: Boolean
         get() = totalSamples > 0 && successfulSamples in 0..totalSamples &&
-            lossRatio in 0.0..1.0 && (successfulSamples == 0 || medianRttMs != null)
+                lossRatio in 0.0..1.0 && (successfulSamples == 0 || medianRttMs != null)
 }
 
 data class NodeMeasurement(
@@ -83,9 +83,54 @@ sealed interface TunnelState {
     data object Preparing : TunnelState
     data object Connecting : TunnelState
     data class Connected(val sessionId: String, val connectedAtEpochMs: Long) : TunnelState
-    data class Reconnecting(val sessionId: String) : TunnelState
+    data class Reconnecting(
+        val sessionId: String,
+        val from: NetworkTransport? = null,
+        val to: NetworkTransport? = null,
+        val attempt: Int = 1,
+    ) : TunnelState
+
     data object Disconnecting : TunnelState
     data class Failed(val reason: FailureReason) : TunnelState
+}
+
+enum class NetworkTransport { WIFI, CELLULAR, ETHERNET }
+
+data class PhysicalNetwork(
+    val id: String,
+    val transport: NetworkTransport,
+    val validated: Boolean,
+    val metered: Boolean,
+)
+
+data class PhysicalNetworkState(
+    val active: PhysicalNetwork? = null,
+    val available: List<PhysicalNetwork> = emptyList(),
+    val changedAtEpochMs: Long = 0,
+)
+
+enum class HandoverStage { PASSIVE, LOCAL_RESTART }
+
+enum class HandoverOutcome {
+    STARTED,
+    RECOVERED,
+    MOBILE_DATA_BLOCKED,
+    NO_INTERNET,
+    SESSION_EXPIRED,
+    FAILED,
+}
+
+data class HandoverAttempt(
+    val from: NetworkTransport?,
+    val to: NetworkTransport?,
+    val startedAtEpochMs: Long,
+    val completedAtEpochMs: Long? = null,
+    val stage: HandoverStage = HandoverStage.PASSIVE,
+    val outcome: HandoverOutcome = HandoverOutcome.STARTED,
+    val restartAttempted: Boolean = false,
+) {
+    val durationMs: Long?
+        get() = completedAtEpochMs?.minus(startedAtEpochMs)
 }
 
 data class TunnelStatistics(
@@ -126,6 +171,7 @@ enum class FailureReason {
     PERMISSION_DENIED,
     HANDSHAKE_TIMEOUT,
     SESSION_EXPIRED,
+    MOBILE_DATA_NOT_ALLOWED,
     GAME_NOT_INSTALLED,
     INVALID_CONFIGURATION,
     NETWORK_CHANGED,

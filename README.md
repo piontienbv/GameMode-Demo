@@ -10,7 +10,7 @@ Game VPN is a View-system feature under `feature/gamevpn`; the existing DND/call
 .\gradlew.bat :app:assembleRealRelease
 ```
 
-Real Mode requires replacing `GAME_VPN_BASE_URL` with an HTTPS backend, deploying UDP echo/HTTPS probe endpoints, and configuring WireGuard edges. Compile success does not establish an end-to-end handshake, NAT, exit IP, or per-app routing. See [architecture](docs/architecture.md), [measurement](docs/network-measurement.md), [server demo](docs/wireguard-server-demo.md), and the [OpenAPI contract](docs/backend-openapi.yaml).
+Real Mode reads `GAME_VPN_BASE_URL` and `GAME_VPN_API_TOKEN` from the ignored `local.properties` file or environment. The Oracle Cloud lab backend, direct `gamevpn0` peer management, Caddy/sslip.io deployment, and secret-safe setup are in [server/gamevpn-backend](server/gamevpn-backend/README.md). Compile success does not establish an end-to-end handshake, NAT, exit IP, or per-app routing. See [architecture](docs/architecture.md), [measurement](docs/network-measurement.md), [server demo](docs/wireguard-server-demo.md), and the [OpenAPI contract](docs/backend-openapi.yaml).
 
 Android template project sử dụng single-Activity với Jetpack Navigation Component, Hilt, Retrofit/Moshi, Room, DataStore, Glide và presentation layer linh hoạt giữa MVVM truyền thống và MVI.
 

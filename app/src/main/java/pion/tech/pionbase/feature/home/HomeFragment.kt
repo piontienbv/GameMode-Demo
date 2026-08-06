@@ -29,6 +29,7 @@ class HomeFragment :
         settingEvent()
         gameBoosterEvent()
         gameVpnEvent()
+        gfxToolEvent()
         showDemoDialogEvent()
         onBackEvent()
 

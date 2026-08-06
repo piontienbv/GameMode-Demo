@@ -36,7 +36,7 @@ object GameVpnConfigValidator {
 
 object ByteRateCalculator {
     fun bitsPerSecond(previousBytes: Long, currentBytes: Long, elapsedMillis: Long): Long {
-        if (previousBytes < 0 || currentBytes < previousBytes || elapsedMillis <= 0) return 0
+        if (previousBytes !in 0..currentBytes || elapsedMillis <= 0) return 0
         return ((currentBytes - previousBytes) * 8_000L / elapsedMillis).coerceAtLeast(0)
     }
 }

@@ -12,7 +12,7 @@ retrofit = "3.0.0"
 roundablelayout = "1.1.4"
 roundedimageview = "2.3.0"
 compileSdkVersion = "36"
-minSdkVersion = "28"
+minSdkVersion = "29"
 targetSdkVersion = "36"
 dolphinAds = "1.0.4-alpha27"
 hilt = "2.59.2"
@@ -42,6 +42,7 @@ firebaseCrashlytics = "3.0.2"
 firebasePerf = "1.4.2"
 converterMoshi = "3.0.0"
 moshi = "1.15.2"
+shizuku = "13.1.5"
 okhttp-bom = "5.4.0"
 timber = "5.0.1"
 media3 = "1.10.1"
@@ -101,6 +102,8 @@ firebase-config-ktx = { group = "com.google.firebase", name = "firebase-config-k
 firebase-messaging-ktx = { group = "com.google.firebase", name = "firebase-messaging-ktx" }
 converter-moshi = { module = "com.squareup.retrofit2:converter-moshi", version.ref = "converterMoshi" }
 moshi-kotlin = { module = "com.squareup.moshi:moshi-kotlin", version.ref = "moshi" }
+shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
+shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 okhttp-bom = { module = "com.squareup.okhttp3:okhttp-bom", version.ref = "okhttp-bom" }
 okhttp3-okhttp = { group = "com.squareup.okhttp3", name = "okhttp" }
 okhttp3-logging-interceptor = { group = "com.squareup.okhttp3", name = "logging-interceptor" }

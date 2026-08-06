@@ -9,5 +9,31 @@
         android:layout_weight="1"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         tools:listitem="@layout/item_game_vpn_node" />
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switch_cellular_handover"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:text="@string/game_vpn_allow_cellular_handover" />
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/game_vpn_allow_cellular_handover_help"
+        android:textSize="12sp" />
+    <ProgressBar
+        android:id="@+id/progress_connect"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:indeterminate="true"
+        android:visibility="gone"
+        tools:visibility="visible" />
+    <TextView
+        android:id="@+id/tv_connection_status"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="8dp"
+        android:textAlignment="center"
+        tools:text="Waiting for WireGuard handshake…" />
     <Button android:id="@+id/btn_connect" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/game_vpn_connect" />
 </LinearLayout>

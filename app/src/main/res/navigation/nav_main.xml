@@ -35,12 +35,20 @@
         <action
             android:id="@+id/action_homeFragment_to_gameVpnListFragment"
             app:destination="@id/gameVpnListFragment" />
+        <action
+            android:id="@+id/action_homeFragment_to_gfxDashboardFragment"
+            app:destination="@id/gfxDashboardFragment" />
     </fragment>
     <fragment
         android:id="@+id/gameBoosterFragment"
         android:name="pion.tech.pionbase.feature.gamebooster.GameBoosterFragment"
         android:label="GameBoosterFragment"
         tools:layout="@layout/fragment_game_booster" />
+    <fragment
+        android:id="@+id/gfxDashboardFragment"
+        android:name="pion.tech.pionbase.feature.gfxtool.presentation.dashboard.GfxDashboardFragment"
+        android:label="GFX Optimizer"
+        tools:layout="@layout/fragment_gfx_dashboard" />
     <fragment
         android:id="@+id/gameVpnListFragment"
         android:name="pion.tech.pionbase.feature.gamevpn.presentation.GameVpnListFragment"

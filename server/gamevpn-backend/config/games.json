@@ -1,0 +1,17 @@
+[
+  {
+    "id": "pubg-mobile",
+    "displayName": "PUBG Mobile",
+    "packageName": "com.tencent.ig"
+  },
+  {
+    "id": "mobile-legends",
+    "displayName": "Mobile Legends",
+    "packageName": "com.mobile.legends"
+  },
+  {
+    "id": "free-fire",
+    "displayName": "Free Fire",
+    "packageName": "com.dts.freefireth"
+  }
+]

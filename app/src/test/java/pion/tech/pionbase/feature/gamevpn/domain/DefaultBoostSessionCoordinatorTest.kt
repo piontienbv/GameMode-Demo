@@ -14,6 +14,8 @@ import pion.tech.pionbase.feature.gamevpn.model.EdgeNode
 import pion.tech.pionbase.feature.gamevpn.model.FailureReason
 import pion.tech.pionbase.feature.gamevpn.model.GameApp
 import pion.tech.pionbase.feature.gamevpn.model.NetworkMetrics
+import pion.tech.pionbase.feature.gamevpn.model.HandoverAttempt
+import pion.tech.pionbase.feature.gamevpn.model.PhysicalNetwork
 import pion.tech.pionbase.feature.gamevpn.model.ProbeProtocol
 import pion.tech.pionbase.feature.gamevpn.model.ProbeTarget
 import pion.tech.pionbase.feature.gamevpn.model.SessionStatus
@@ -47,6 +49,16 @@ class DefaultBoostSessionCoordinatorTest {
         fixture.coordinator.connect(fixture.game, fixture.node)
         fixture.coordinator.onPermissionResult(true)
         assertEquals(BoostState.Failed(FailureReason.INVALID_CONFIGURATION), fixture.coordinator.state.value)
+        assertEquals(listOf("id"), fixture.sessionProvider.revoked)
+    }
+
+    @Test fun `handshake failure revokes created backend session`() = runTest {
+        val fixture = Fixture(connectTunnel = false)
+        fixture.coordinator.measureAndRecommend(fixture.game)
+        fixture.coordinator.connect(fixture.game, fixture.node)
+        fixture.coordinator.onPermissionResult(true)
+        assertEquals(BoostState.Failed(FailureReason.HANDSHAKE_TIMEOUT), fixture.coordinator.state.value)
+        assertEquals(listOf("id"), fixture.sessionProvider.revoked)
     }
 
     @Test fun `probe cancellation propagates`() = runTest {
@@ -59,13 +71,17 @@ class DefaultBoostSessionCoordinatorTest {
         }
     }
 
-    private class Fixture(expired: Boolean = false, cancelProbe: Boolean = false) {
+    private class Fixture(
+        expired: Boolean = false,
+        cancelProbe: Boolean = false,
+        connectTunnel: Boolean = true,
+    ) {
         val game = GameApp("game", "Game", "com.game", true)
         val target = ProbeTarget("sg", ProbeProtocol.UDP, "127.0.0.1", 7)
         val node = EdgeNode("sg", "Singapore", "Singapore", "SG", "127.0.0.1", 51820, listOf(target), .2)
         val repository = FakeRepository(game, node)
         val sessionProvider = FakeSessionProvider(expired)
-        val tunnel = FakeTunnel()
+        val tunnel = FakeTunnel(connectTunnel)
         val probe = object : NetworkProbe {
             override suspend fun measure(target: ProbeTarget, configuration: ProbeConfiguration): NetworkMetrics {
                 if (cancelProbe) throw CancellationException("cancel")
@@ -87,6 +103,7 @@ class DefaultBoostSessionCoordinatorTest {
 
     private class FakeSessionProvider(private val expired: Boolean) : TunnelSessionProvider {
         var created = 0
+        val revoked = mutableListOf<String>()
         override suspend fun createSession(request: CreateSessionRequest): WireGuardSessionConfig {
             created++
             return WireGuardSessionConfig(
@@ -96,21 +113,39 @@ class DefaultBoostSessionCoordinatorTest {
             )
         }
         override suspend fun status(sessionId: String) = SessionStatus(true, Long.MAX_VALUE)
-        override suspend fun revoke(sessionId: String) = Unit
+        override suspend fun revoke(sessionId: String) { revoked += sessionId }
     }
 
-    private class FakeTunnel : TunnelController {
+    private class FakeTunnel(private val connectTunnel: Boolean) : TunnelController {
         private val mutableState = MutableStateFlow<TunnelState>(TunnelState.Disconnected)
         override val state = mutableState.asStateFlow()
         override val statistics = MutableStateFlow(TunnelStatistics()).asStateFlow()
-        override suspend fun connect(config: WireGuardSessionConfig, diagnosticsEnabled: Boolean) {
-            mutableState.value = TunnelState.Connected(config.sessionId, 2)
+        override val physicalNetwork = MutableStateFlow<PhysicalNetwork?>(null).asStateFlow()
+        override val handoverDiagnostics =
+            MutableStateFlow<List<HandoverAttempt>>(emptyList()).asStateFlow()
+        override suspend fun connect(
+            config: WireGuardSessionConfig,
+            recoveryTarget: ProbeTarget,
+            diagnosticsEnabled: Boolean,
+        ) {
+            mutableState.value = if (connectTunnel) {
+                TunnelState.Connected(config.sessionId, 2)
+            } else {
+                TunnelState.Failed(FailureReason.HANDSHAKE_TIMEOUT)
+            }
         }
+        override suspend fun onPhysicalNetworkChanged(
+            previous: PhysicalNetwork?,
+            current: PhysicalNetwork?,
+            allowCellularHandover: Boolean,
+        ) = Unit
+        override suspend fun onNoNetworkTimeout() = Unit
+        override suspend fun forceLocalRecovery() = Unit
         override suspend fun disconnect() { mutableState.value = TunnelState.Disconnected }
     }
 
     private class FakeKeys : TunnelKeyExchange {
-        override fun createPublicKey() = Base64.getEncoder().encodeToString(ByteArray(32))
+        override fun createPublicKey(): String = Base64.getEncoder().encodeToString(ByteArray(32))
         override fun clear() = Unit
     }
 }

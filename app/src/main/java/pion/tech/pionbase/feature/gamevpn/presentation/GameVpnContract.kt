@@ -3,6 +3,8 @@ package pion.tech.pionbase.feature.gamevpn.presentation
 import pion.tech.pionbase.feature.gamevpn.model.BoostState
 import pion.tech.pionbase.feature.gamevpn.model.EdgeNode
 import pion.tech.pionbase.feature.gamevpn.model.GameApp
+import pion.tech.pionbase.feature.gamevpn.model.HandoverAttempt
+import pion.tech.pionbase.feature.gamevpn.model.PhysicalNetwork
 import pion.tech.pionbase.feature.gamevpn.model.RouteRecommendation
 
 data class GameVpnUiState(
@@ -13,6 +15,9 @@ data class GameVpnUiState(
     val recommendation: RouteRecommendation? = null,
     val boostState: BoostState = BoostState.Idle,
     val demoData: Boolean = false,
+    val allowCellularHandover: Boolean = false,
+    val physicalNetwork: PhysicalNetwork? = null,
+    val handoverDiagnostics: List<HandoverAttempt> = emptyList(),
 ) {
     val filteredGames: List<GameApp>
         get() = games.filter {
@@ -32,6 +37,8 @@ sealed interface GameVpnAction {
     data object StartGame : GameVpnAction
     data object OpenDetails : GameVpnAction
     data object OpenDiagnostics : GameVpnAction
+    data class SetAllowCellularHandover(val allowed: Boolean) : GameVpnAction
+    data object ForceLocalRecovery : GameVpnAction
     data object Retry : GameVpnAction
 }
 

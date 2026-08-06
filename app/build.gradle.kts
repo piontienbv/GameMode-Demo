@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.gms.google.services)
@@ -7,6 +9,23 @@ plugins {
     alias(libs.plugins.google.devtools.ksp)
     id("kotlin-parcelize")
 }
+
+val gameVpnLocalProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+
+fun gameVpnSetting(name: String, default: String): String =
+    providers.gradleProperty(name).orNull
+        ?: providers.environmentVariable(name).orNull
+        ?: gameVpnLocalProperties.getProperty(name)
+        ?: default
+
+fun String.asBuildConfigString(): String =
+    "\"${replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
+val gameVpnBaseUrl = gameVpnSetting("GAME_VPN_BASE_URL", "https://vpn-api.example.com/")
+val gameVpnApiToken = gameVpnSetting("GAME_VPN_API_TOKEN", "")
 
 android {
     namespace = "pion.tech.pionbase"
@@ -48,11 +67,13 @@ android {
             versionNameSuffix = "-mock"
             buildConfigField("boolean", "GAME_VPN_MOCK", "true")
             buildConfigField("String", "GAME_VPN_BASE_URL", "\"https://localhost/\"")
+            buildConfigField("String", "GAME_VPN_API_TOKEN", "\"\"")
         }
         create("real") {
             dimension = "backend"
             buildConfigField("boolean", "GAME_VPN_MOCK", "false")
-            buildConfigField("String", "GAME_VPN_BASE_URL", "\"https://vpn-api.example.com/\"")
+            buildConfigField("String", "GAME_VPN_BASE_URL", gameVpnBaseUrl.asBuildConfigString())
+            buildConfigField("String", "GAME_VPN_API_TOKEN", gameVpnApiToken.asBuildConfigString())
         }
     }
 
@@ -87,6 +108,7 @@ android {
         viewBinding = true
         dataBinding = true
         buildConfig = true
+        aidl = true
     }
 
     bundle {
@@ -154,6 +176,8 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.converter.moshi)
     implementation(libs.moshi.kotlin)
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     // Okhttp3
     implementation(platform(libs.okhttp.bom))

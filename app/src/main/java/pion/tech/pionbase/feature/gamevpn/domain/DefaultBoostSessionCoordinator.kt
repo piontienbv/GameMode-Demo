@@ -69,13 +69,23 @@ class DefaultBoostSessionCoordinator @Inject constructor(
         val game = selectedGame ?: return fail(FailureReason.UNKNOWN)
         val node = selectedNode ?: return fail(FailureReason.UNKNOWN)
         if (!granted) return fail(FailureReason.PERMISSION_DENIED)
+        var createdSessionId: String? = null
         try {
             _state.update { BoostState.CreatingSession }
             val publicKey = keyExchange.createPublicKey()
             val config = sessionProvider.createSession(CreateSessionRequest(game.packageName, node.id, publicKey))
-            if (!GameVpnConfigValidator.validate(config, System.currentTimeMillis())) return fail(FailureReason.INVALID_CONFIGURATION)
+            createdSessionId = config.sessionId
+            if (!GameVpnConfigValidator.validate(config, System.currentTimeMillis())) {
+                revokeOrQueue(config.sessionId)
+                keyExchange.clear()
+                return fail(FailureReason.INVALID_CONFIGURATION)
+            }
             _state.update { BoostState.Connecting }
-            tunnelController.connect(config, diagnosticsEnabled = true)
+            tunnelController.connect(
+                config = config,
+                recoveryTarget = node.probeTargets.first(),
+                diagnosticsEnabled = true,
+            )
             _state.update { BoostState.WaitingForHandshake }
             val connected = withTimeoutOrNull(15_000) {
                 tunnelController.state.filterIsInstance<TunnelState.Connected>().first()
@@ -83,6 +93,7 @@ class DefaultBoostSessionCoordinator @Inject constructor(
             if (connected == null) {
                 tunnelController.disconnect()
                 keyExchange.clear()
+                revokeOrQueue(config.sessionId)
                 return fail(FailureReason.HANDSHAKE_TIMEOUT)
             }
             _state.update { BoostState.MeasuringTunnel }
@@ -99,10 +110,12 @@ class DefaultBoostSessionCoordinator @Inject constructor(
                 verdict = comparison?.verdict,
             )
             currentSession = session
+            createdSessionId = null
             _state.update { BoostState.Connected(session, comparison) }
         } catch (error: Exception) {
             if (error is CancellationException) throw error
             keyExchange.clear()
+            createdSessionId?.let { revokeOrQueue(it) }
             fail(FailureReason.BACKEND_ERROR)
         }
     }
@@ -131,7 +144,10 @@ class DefaultBoostSessionCoordinator @Inject constructor(
         tunnelController.state.collect { tunnelState ->
             when (tunnelState) {
                 is TunnelState.Reconnecting -> _state.update { BoostState.Reconnecting }
-                is TunnelState.Failed -> _state.update { BoostState.Failed(tunnelState.reason) }
+                is TunnelState.Failed -> {
+                    _state.update { BoostState.Failed(tunnelState.reason) }
+                    finalizeFailedSession()
+                }
                 is TunnelState.Connected -> if (_state.value is BoostState.Reconnecting) {
                     currentSession?.let { session ->
                         val comparison = session.before?.let { before -> session.after?.let { after -> ComparisonEvaluator.evaluate(before, after) } }
@@ -145,5 +161,34 @@ class DefaultBoostSessionCoordinator @Inject constructor(
 
     private fun fail(reason: FailureReason) {
         _state.update { BoostState.Failed(reason) }
+    }
+
+    private suspend fun revokeOrQueue(sessionId: String) {
+        try {
+            sessionProvider.revoke(sessionId)
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            repository.savePendingRevoke(sessionId)
+        }
+    }
+
+    private suspend fun finalizeFailedSession() {
+        val session = currentSession ?: return
+        var pending = false
+        try {
+            sessionProvider.revoke(session.id)
+        } catch (error: Exception) {
+            if (error is CancellationException) throw error
+            pending = true
+            repository.savePendingRevoke(session.id)
+        }
+        repository.saveSession(
+            session.copy(
+                endedAtEpochMs = System.currentTimeMillis(),
+                pendingRevoke = pending,
+            ),
+        )
+        currentSession = null
+        keyExchange.clear()
     }
 }

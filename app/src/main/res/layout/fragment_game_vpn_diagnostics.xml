@@ -4,5 +4,12 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/game_vpn_diagnostics" android:textSize="24sp" android:textStyle="bold" />
         <TextView android:id="@+id/tv_demo_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/game_vpn_demo_data" android:visibility="gone" />
         <TextView android:id="@+id/tv_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:text="@string/game_vpn_diagnostics_help" />
+        <Button
+            android:id="@+id/btn_force_recovery"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="@string/game_vpn_force_recovery"
+            android:visibility="gone" />
     </LinearLayout>
 </ScrollView>

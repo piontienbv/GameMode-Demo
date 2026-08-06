@@ -3,13 +3,22 @@ info:
   title: Game VPN Backend
   version: 1.0.0
 servers:
-  - url: https://vpn-api.example.com
+  - url: https://api.{public-ip-with-dashes}.sslip.io
 paths:
+  /healthz:
+    get:
+      responses:
+        '200': { description: Process health }
+  /v1/probe:
+    get:
+      parameters: [ { name: nonce, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 128 } } ]
+      responses:
+        '200': { description: Exact nonce response with no-store caching, content: { text/plain: { schema: { type: string } } } }
   /v1/games:
     get:
       responses:
         '200':
-          description: Supported games
+          description: Suggested games; clients may also select a locally installed launcher app
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Game' } } } }
   /v1/nodes:
     get:
@@ -19,20 +28,28 @@ paths:
           content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Node' } } } }
   /v1/nodes/probe-report:
     post:
+      security: [ { bearerAuth: [] } ]
       requestBody: { required: true, content: { application/json: { schema: { type: object, properties: { measurements: { type: array, items: { $ref: '#/components/schemas/Metrics' } } } } } } }
       responses: { '204': { description: Accepted } }
   /v1/tunnel-sessions:
     post:
+      security: [ { bearerAuth: [] } ]
       requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateSession' } } } }
       responses:
         '200': { description: Short-lived client configuration, content: { application/json: { schema: { $ref: '#/components/schemas/SessionConfig' } } } }
   /v1/tunnel-sessions/{id}:
     parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
     get:
+      security: [ { bearerAuth: [] } ]
       responses: { '200': { description: Status, content: { application/json: { schema: { type: object, required: [active, expiresAtEpochMs], properties: { active: { type: boolean }, expiresAtEpochMs: { type: integer, format: int64 } } } } } } }
     delete:
+      security: [ { bearerAuth: [] } ]
       responses: { '204': { description: Peer revoked } }
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
   schemas:
     Game:
       type: object

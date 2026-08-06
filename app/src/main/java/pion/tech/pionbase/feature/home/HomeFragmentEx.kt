@@ -40,6 +40,12 @@ fun HomeFragment.gameVpnEvent() {
     }
 }
 
+fun HomeFragment.gfxToolEvent() {
+    binding.btnGfxTool.setPreventDoubleClickScaleView {
+        navigator.navigateTo(R.id.action_homeFragment_to_gfxDashboardFragment)
+    }
+}
+
 fun HomeFragment.showDemoDialogEvent() {
     binding.btnShowDialog.setPreventDoubleClick {
         val dialog = DemoDialog.newInstance("Demo Dialog")

@@ -9,6 +9,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
 import pion.tech.pionbase.BuildConfig
+import pion.tech.pionbase.feature.gamevpn.data.GameVpnAuthInterceptor
 import pion.tech.pionbase.feature.gamevpn.data.GameVpnApi
 import pion.tech.pionbase.feature.gamevpn.data.RetrofitGameVpnRepository
 import pion.tech.pionbase.feature.gamevpn.data.RetrofitTunnelSessionProvider
@@ -35,7 +36,9 @@ abstract class GameVpnFlavorModule {
     companion object {
         @Provides @Singleton
         fun api(): GameVpnApi {
-            val client = OkHttpClient.Builder().build() // Deliberately no body/header logger: tokens and keys are sensitive.
+            val client = OkHttpClient.Builder()
+                .addInterceptor(GameVpnAuthInterceptor(BuildConfig.GAME_VPN_API_TOKEN))
+                .build() // Deliberately no body/header logger: tokens and keys are sensitive.
             val moshi = Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build()
             return Retrofit.Builder()
                 .baseUrl(BuildConfig.GAME_VPN_BASE_URL)

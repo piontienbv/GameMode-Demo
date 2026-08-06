@@ -1,7 +1,6 @@
 package pion.tech.pionbase.feature.gamevpn.data
 
 import android.content.Context
-import android.content.pm.PackageManager
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -34,9 +33,7 @@ class RetrofitGameVpnRepository @Inject constructor(
     private val history = mutableListOf<BoostSession>()
     private val pendingKey = stringSetPreferencesKey("game_vpn_pending_revokes")
 
-    override suspend fun getGames(): List<GameApp> = api.games().map { dto ->
-        GameApp(dto.id, dto.displayName, dto.packageName, isInstalled(dto.packageName))
-    }
+    override suspend fun getGames(): List<GameApp> = LocalGameCatalog.load(context)
 
     override suspend fun getNodes(): List<EdgeNode> = api.nodes().map { it.toDomain() }
     override suspend fun reportProbe(measurements: List<NetworkMetrics>) {
@@ -53,10 +50,6 @@ class RetrofitGameVpnRepository @Inject constructor(
         return values
     }
 
-    private fun isInstalled(packageName: String): Boolean = try {
-        context.packageManager.getApplicationInfo(packageName, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) { false }
 }
 
 @Singleton

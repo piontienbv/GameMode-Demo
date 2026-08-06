@@ -5,6 +5,7 @@ import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
@@ -46,5 +47,23 @@ class GameVpnApiTest {
         } catch (_: IllegalArgumentException) {
             Unit
         }
+    }
+
+    @Test fun `auth interceptor attaches configured bearer token`() {
+        server.enqueue(MockResponse().setResponseCode(200).setBody("[]"))
+        val requestApi = Retrofit.Builder()
+            .baseUrl(server.url("/"))
+            .client(OkHttpClient.Builder().addInterceptor(GameVpnAuthInterceptor("lab-token")).build())
+            .addConverterFactory(
+                MoshiConverterFactory.create(
+                    Moshi.Builder().addLast(KotlinJsonAdapterFactory()).build(),
+                ),
+            )
+            .build()
+            .create(GameVpnApi::class.java)
+
+        runTest { requestApi.games() }
+
+        assertEquals("Bearer lab-token", server.takeRequest().getHeader("Authorization"))
     }
 }

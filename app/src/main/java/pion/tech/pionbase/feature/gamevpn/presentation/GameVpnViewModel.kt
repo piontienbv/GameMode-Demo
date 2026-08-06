@@ -13,6 +13,8 @@ import kotlinx.coroutines.launch
 import pion.tech.pionbase.BuildConfig
 import pion.tech.pionbase.feature.gamevpn.domain.BoostSessionCoordinator
 import pion.tech.pionbase.feature.gamevpn.domain.GameVpnRepository
+import pion.tech.pionbase.feature.gamevpn.domain.GameVpnPreferences
+import pion.tech.pionbase.feature.gamevpn.domain.TunnelController
 import pion.tech.pionbase.feature.gamevpn.domain.TunnelSessionProvider
 import pion.tech.pionbase.feature.gamevpn.model.BoostState
 import javax.inject.Inject
@@ -22,6 +24,8 @@ class GameVpnViewModel @Inject constructor(
     private val repository: GameVpnRepository,
     private val coordinator: BoostSessionCoordinator,
     private val sessionProvider: TunnelSessionProvider,
+    private val preferences: GameVpnPreferences,
+    private val tunnelController: TunnelController,
 ) : ViewModel() {
     private val _state = MutableStateFlow(GameVpnUiState(demoData = BuildConfig.GAME_VPN_MOCK))
     val state = _state.asStateFlow()
@@ -35,6 +39,21 @@ class GameVpnViewModel @Inject constructor(
             coordinator.state.collect { boostState ->
                 _state.update { it.copy(boostState = boostState) }
                 if (boostState is BoostState.Connected) _events.send(GameVpnEvent.NavigateConnectionDetails)
+            }
+        }
+        viewModelScope.launch {
+            preferences.allowCellularHandover.collect { allowed ->
+                _state.update { it.copy(allowCellularHandover = allowed) }
+            }
+        }
+        viewModelScope.launch {
+            tunnelController.physicalNetwork.collect { network ->
+                _state.update { it.copy(physicalNetwork = network) }
+            }
+        }
+        viewModelScope.launch {
+            tunnelController.handoverDiagnostics.collect { diagnostics ->
+                _state.update { it.copy(handoverDiagnostics = diagnostics) }
             }
         }
         loadGames()
@@ -60,6 +79,9 @@ class GameVpnViewModel @Inject constructor(
             GameVpnAction.StartGame -> startGame()
             GameVpnAction.OpenDetails -> sendEvent(GameVpnEvent.NavigateConnectionDetails)
             GameVpnAction.OpenDiagnostics -> sendEvent(GameVpnEvent.NavigateDiagnostics)
+            is GameVpnAction.SetAllowCellularHandover ->
+                setAllowCellularHandover(action.allowed)
+            GameVpnAction.ForceLocalRecovery -> forceLocalRecovery()
             GameVpnAction.Retry -> loadGames()
         }
     }
@@ -112,9 +134,17 @@ class GameVpnViewModel @Inject constructor(
             if (!granted) _events.send(GameVpnEvent.ShowMessage("VPN permission denied"))
         }
     }
-
     private fun disconnect() {
         viewModelScope.launch { coordinator.disconnect() }
+    }
+
+    private fun setAllowCellularHandover(allowed: Boolean) {
+        viewModelScope.launch { preferences.setAllowCellularHandover(allowed) }
+    }
+
+    private fun forceLocalRecovery() {
+        if (!BuildConfig.DEBUG) return
+        viewModelScope.launch { tunnelController.forceLocalRecovery() }
     }
 
     private fun startGame() {

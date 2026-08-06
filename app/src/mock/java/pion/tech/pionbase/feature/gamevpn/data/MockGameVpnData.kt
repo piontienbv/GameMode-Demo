@@ -1,8 +1,6 @@
 package pion.tech.pionbase.feature.gamevpn.data
 
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
 import pion.tech.pionbase.feature.gamevpn.domain.GameVpnRepository
@@ -39,24 +37,7 @@ class InMemoryGameVpnRepository @Inject constructor(
     private val history = mutableListOf<BoostSession>()
     private val pendingRevokes = linkedSetOf<String>()
 
-    override suspend fun getGames(): List<GameApp> {
-        val suggested = listOf(
-            Triple("mobile-legends", "Mobile Legends", "com.mobile.legends"),
-            Triple("pubg", "PUBG Mobile", "com.tencent.ig"),
-            Triple("codm", "Call of Duty Mobile", "com.activision.callofduty.shooter"),
-        ).map { (id, name, packageName) -> GameApp(id, name, packageName, isInstalled(packageName)) }
-        val launchable = context.packageManager.queryIntentActivities(
-            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER),
-            PackageManager.MATCH_ALL,
-        ).asSequence()
-            .map { it.activityInfo.applicationInfo }
-            .filter { it.packageName != context.packageName }
-            .distinctBy { it.packageName }
-            .take(12)
-            .map { GameApp("local-${it.packageName}", context.packageManager.getApplicationLabel(it).toString(), it.packageName, true) }
-            .toList()
-        return (suggested + launchable).distinctBy { it.packageName }
-    }
+    override suspend fun getGames(): List<GameApp> = LocalGameCatalog.load(context)
 
     override suspend fun getNodes(): List<EdgeNode> = mockNodes()
     override suspend fun reportProbe(measurements: List<NetworkMetrics>) = Unit
@@ -65,12 +46,6 @@ class InMemoryGameVpnRepository @Inject constructor(
     override suspend fun savePendingRevoke(sessionId: String) { pendingRevokes += sessionId }
     override suspend fun consumePendingRevokes(): List<String> = pendingRevokes.toList().also { pendingRevokes.clear() }
 
-    private fun isInstalled(packageName: String): Boolean = try {
-        context.packageManager.getApplicationInfo(packageName, 0)
-        true
-    } catch (_: PackageManager.NameNotFoundException) {
-        false
-    }
 }
 
 @Singleton

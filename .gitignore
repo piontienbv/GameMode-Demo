@@ -18,6 +18,11 @@ local.properties
 *.jks
 *.keystore
 *.hprof
+.env
+server/gamevpn-backend/.venv/
+server/gamevpn-backend/.pytest_cache/
+server/gamevpn-backend/**/*.db
+server/gamevpn-backend/*.egg-info/
 
 # Built application files
 *.aar
@@ -73,3 +78,4 @@ app/release/output.json
 .idea/codeStyles/
 .claude/
 /.serena/
+.hotswan/

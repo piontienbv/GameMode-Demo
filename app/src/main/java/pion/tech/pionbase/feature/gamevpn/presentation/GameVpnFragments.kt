@@ -20,6 +20,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import pion.tech.pionbase.BuildConfig
 import pion.tech.pionbase.R
 import pion.tech.pionbase.databinding.FragmentGameVpnBoostDetailBinding
 import pion.tech.pionbase.databinding.FragmentGameVpnConnectionDetailsBinding
@@ -98,11 +99,31 @@ class GameVpnServerSelectionFragment : Fragment() {
     override fun onViewCreated(view: View, state: Bundle?) {
         binding.rvNodes.adapter = adapter
         binding.btnConnect.setOnClickListener { viewModel.onAction(GameVpnAction.Connect) }
+        binding.switchCellularHandover.setOnCheckedChangeListener { _, checked ->
+            if (checked != viewModel.state.value.allowCellularHandover) {
+                viewModel.onAction(GameVpnAction.SetAllowCellularHandover(checked))
+            }
+        }
         collectState { ui ->
             adapter.submitList(ui.recommendation?.measurements.orEmpty())
             adapter.selectedNodeId = ui.selectedNode?.id
             binding.tvDemoBadge.isVisible = ui.demoData
-            binding.btnConnect.isEnabled = ui.selectedNode != null && ui.boostState !is BoostState.Connecting && ui.boostState !is BoostState.CreatingSession
+            binding.switchCellularHandover.isChecked = ui.allowCellularHandover
+            val connecting = ui.boostState == BoostState.CreatingSession ||
+                ui.boostState == BoostState.Connecting ||
+                ui.boostState == BoostState.WaitingForHandshake ||
+                ui.boostState == BoostState.MeasuringTunnel
+            binding.progressConnect.isVisible = connecting
+            binding.tvConnectionStatus.text = when (val boostState = ui.boostState) {
+                BoostState.CreatingSession -> "Creating secure session…"
+                BoostState.Connecting -> "Starting WireGuard tunnel…"
+                BoostState.WaitingForHandshake -> "Waiting for WireGuard handshake…"
+                BoostState.MeasuringTunnel -> "Handshake received. Verifying tunnel…"
+                is BoostState.Failed -> "Connection failed: ${boostState.reason}"
+                is BoostState.Connected -> "Connected"
+                else -> ""
+            }
+            binding.btnConnect.isEnabled = ui.selectedNode != null && !connecting
         }
         collectEvents { event ->
             when (event) {
@@ -155,6 +176,8 @@ class GameVpnConnectionDetailsFragment : Fragment() {
             else -> "Connecting"
         }
         binding.tvServer.text = "Server: ${ui.selectedNode?.displayName.orEmpty()}"
+        binding.tvTransport.text =
+            "Network: ${ui.physicalNetwork?.transport?.name ?: "Detecting"}"
         binding.tvBefore.text = metricsText("Latency to accelerator", connected?.session?.before)
         binding.tvAfter.text = metricsText("Tunnel latency", connected?.session?.after)
         binding.tvVerdict.text = "Result: ${connected?.comparison?.verdict ?: "Measuring"}"
@@ -175,7 +198,31 @@ class GameVpnDiagnosticsFragment : Fragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, state: Bundle?) =
         FragmentGameVpnDiagnosticsBinding.inflate(inflater, container, false).also { _binding = it }.root
     override fun onViewCreated(view: View, state: Bundle?) {
-        collectState { ui -> binding.tvDemoBadge.isVisible = ui.demoData }
+        binding.btnForceRecovery.isVisible = BuildConfig.DEBUG && !BuildConfig.GAME_VPN_MOCK
+        binding.btnForceRecovery.setOnClickListener {
+            viewModel.onAction(GameVpnAction.ForceLocalRecovery)
+        }
+        collectState { ui ->
+            binding.tvDemoBadge.isVisible = ui.demoData
+            binding.tvContent.text = buildString {
+                appendLine("Current network: ${ui.physicalNetwork?.transport?.name ?: "None"}")
+                appendLine("Validated: ${ui.physicalNetwork?.validated ?: false}")
+                appendLine("Metered: ${ui.physicalNetwork?.metered ?: false}")
+                if (ui.handoverDiagnostics.isEmpty()) {
+                    append("\nNo handover attempts in this session.")
+                } else {
+                    appendLine("\nRecent handovers:")
+                    ui.handoverDiagnostics.asReversed().forEach { attempt ->
+                        append(
+                            "\n${attempt.from?.name ?: "NONE"} → " +
+                                "${attempt.to?.name ?: "NONE"} · ${attempt.outcome}",
+                        )
+                        attempt.durationMs?.let { append(" · ${it} ms") }
+                        if (attempt.restartAttempted) append(" · local restart")
+                    }
+                }
+            }
+        }
     }
     override fun onDestroyView() { _binding = null; super.onDestroyView() }
 }

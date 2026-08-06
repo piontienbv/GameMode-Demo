@@ -7,7 +7,10 @@ import pion.tech.pionbase.feature.gamevpn.model.BoostState
 import pion.tech.pionbase.feature.gamevpn.model.CreateSessionRequest
 import pion.tech.pionbase.feature.gamevpn.model.EdgeNode
 import pion.tech.pionbase.feature.gamevpn.model.GameApp
+import pion.tech.pionbase.feature.gamevpn.model.HandoverAttempt
 import pion.tech.pionbase.feature.gamevpn.model.NetworkMetrics
+import pion.tech.pionbase.feature.gamevpn.model.PhysicalNetwork
+import pion.tech.pionbase.feature.gamevpn.model.PhysicalNetworkState
 import pion.tech.pionbase.feature.gamevpn.model.ProbeTarget
 import pion.tech.pionbase.feature.gamevpn.model.RouteRecommendation
 import pion.tech.pionbase.feature.gamevpn.model.SessionStatus
@@ -47,8 +50,30 @@ interface NetworkProbe {
 interface TunnelController {
     val state: StateFlow<TunnelState>
     val statistics: Flow<TunnelStatistics>
-    suspend fun connect(config: WireGuardSessionConfig, diagnosticsEnabled: Boolean = true)
+    val physicalNetwork: StateFlow<PhysicalNetwork?>
+    val handoverDiagnostics: StateFlow<List<HandoverAttempt>>
+    suspend fun connect(
+        config: WireGuardSessionConfig,
+        recoveryTarget: ProbeTarget,
+        diagnosticsEnabled: Boolean = true,
+    )
+    suspend fun onPhysicalNetworkChanged(
+        previous: PhysicalNetwork?,
+        current: PhysicalNetwork?,
+        allowCellularHandover: Boolean,
+    )
+    suspend fun onNoNetworkTimeout()
+    suspend fun forceLocalRecovery()
     suspend fun disconnect()
+}
+
+interface PhysicalNetworkMonitor {
+    val states: Flow<PhysicalNetworkState>
+}
+
+interface GameVpnPreferences {
+    val allowCellularHandover: Flow<Boolean>
+    suspend fun setAllowCellularHandover(allowed: Boolean)
 }
 
 interface TunnelKeyExchange {
